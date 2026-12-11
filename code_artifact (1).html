@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球电话号码国家与地区归属地查询工具</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .tab-active { background-color: #4f46e5; color: #ffffff; box-shadow: 0 1px 3px rgba(79,70,229,0.28); }
+    .tab-inactive { color: #475569; background-color: transparent; }
+    .tab-inactive:hover { background-color: #f1f5f9; color: #0f172a; }
+    .card-hover { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04); border-color: #818cf8; }
+    .mono-num { font-variant-numeric: tabular-nums; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="globe-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">全球电话归属地识别</h1>
+            <p class="text-xs text-slate-500">覆盖 230+ 国家/地区区号 · 重点经济体精确至州/省/市</p>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" aria-label="主导航">
+          <button id="nav-home" type="button" class="tab-active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>号码解析</span>
+          </button>
+          <button id="nav-batch" type="button" class="tab-inactive px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>批量识别</span>
+          </button>
+          <button id="nav-directory" type="button" class="tab-inactive px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>全球区号表</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- VIEW 1: HOME (PARSER + GDP-RANKED REGION COUNTRIES) -->
+    <section id="view-home" class="space-y-8">
+
+      <!-- Search Hero Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 via-indigo-600 to-blue-600 px-5 sm:px-8 py-6 text-white">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold tracking-tight">输入客户电话号码，自动识别国家与精确地区</h2>
+              <p class="text-indigo-100 text-xs sm:text-sm mt-1">支持 <span class="font-semibold text-white bg-white/15 px-1.5 py-0.5 rounded">+</span> 前缀、<span class="font-semibold text-white bg-white/15 px-1.5 py-0.5 rounded">00</span> 前缀或<span class="font-semibold text-white bg-white/15 px-1.5 py-0.5 rounded">无前缀</span>直接输入，自动忽略空格、横杠与括号</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs shrink-0">
+              <span class="bg-white/15 backdrop-blur-sm px-2.5 py-1 rounded-full font-medium">全球 <span id="stat-total-countries">230+</span> 国家/地区</span>
+              <span class="bg-emerald-400/25 border border-emerald-300/30 text-emerald-50 px-2.5 py-1 rounded-full font-medium">18 国精确到地区</span>
+            </div>
+          </div>
+
+          <!-- Input Row -->
+          <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                <i data-lucide="phone" class="w-5 h-5"></i>
+              </div>
+              <input
+                id="phone-input"
+                type="text"
+                autocomplete="off"
+                placeholder="例如：+1 415-555-0199、0052 55 1234 5678、5511987654321"
+                class="w-full pl-11 pr-10 py-3.5 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-base font-medium mono-num shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              />
+              <button id="clear-input-btn" type="button" title="清空输入" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                <i data-lucide="x-circle" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <button id="parse-btn" type="button" class="px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm sm:text-base transition-colors flex items-center justify-center gap-2 shrink-0 shadow-sm">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>立即识别</span>
+            </button>
+          </div>
+
+          <!-- Quick Test Examples -->
+          <div class="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-indigo-200 mr-1">快捷试测：</span>
+            <button type="button" data-sample="+1 415 890 1234" class="sample-btn bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg transition-colors mono-num">+1 415 890 1234 (美·加州)</button>
+            <button type="button" data-sample="0052 55 4123 5678" class="sample-btn bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg transition-colors mono-num">0052 55 4123 5678 (墨·首都)</button>
+            <button type="button" data-sample="5511987654321" class="sample-btn bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg transition-colors mono-num">5511987654321 (巴·圣保罗)</button>
+            <button type="button" data-sample="0086 21 6888 8888" class="sample-btn bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg transition-colors mono-num">0086 21 6888 8888 (中·上海)</button>
+            <button type="button" data-sample="442079460958" class="sample-btn bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg transition-colors mono-num">442079460958 (英·伦敦)</button>
+            <button type="button" data-sample="+52 664 123 4567" class="sample-btn bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg transition-colors mono-num">+52 664 123 4567 (墨·蒂华纳)</button>
+            <button type="button" data-sample="+1 415 555 0199" class="sample-btn bg-amber-400/25 hover:bg-amber-400/35 text-amber-50 border border-amber-300/30 px-2.5 py-1 rounded-lg transition-colors mono-num">+1 415 555 0199 (虚构号测试)</button>
+            <button type="button" data-sample="5511987654" class="sample-btn bg-rose-400/25 hover:bg-rose-400/35 text-rose-50 border border-rose-300/30 px-2.5 py-1 rounded-lg transition-colors mono-num">5511987654 (巴·缺位测试)</button>
+          </div>
+        </div>
+
+        <!-- Live Result Container -->
+        <div id="result-area" class="p-5 sm:p-7 bg-white">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Recent History Bar -->
+        <div id="history-bar" class="hidden px-5 sm:px-7 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-slate-500 font-medium flex items-center gap-1 mr-1">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i> 最近查询：
+            </span>
+            <div id="history-chips" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <button id="clear-history-btn" type="button" class="text-slate-400 hover:text-rose-600 transition-colors">清空记录</button>
+        </div>
+      </div>
+
+      <!-- GDP-Ranked Region-Supported Countries Showcase -->
+      <div class="space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">IMF 2026 GDP 排序</span>
+              <span class="text-xs text-slate-400">数据来源：IMF World Economic Outlook (Oct 2026)</span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 mt-1.5">支持精确到地区的国家</h2>
+            <p class="text-sm text-slate-500 mt-0.5">以下 18 个主要经济体支持按电话号段解析至州、省或城市级别，点击任意卡片可查阅该国区号库并一键测试</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-white border border-slate-200 p-1 text-xs font-medium">
+              <button type="button" data-filter="all" class="region-filter-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-colors">全部 (18)</button>
+              <button type="button" data-filter="both" class="region-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">手机+固话均精确 (5)</button>
+              <button type="button" data-filter="landline" class="region-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">固话区号精确 (13)</button>
+            </div>
+            <select id="region-sort" aria-label="排序方式" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="gdp">按 IMF 2026 GDP 排名</option>
+              <option value="code">按国际区号升序</option>
+              <option value="coverage">按已收录地区码数量</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="gdp-countries-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- VIEW 2: BATCH LOOKUP -->
+    <section id="view-batch" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">批量客户号码归属地识别</h2>
+            <p class="text-sm text-slate-500 mt-0.5">每行输入一个电话号码，混合支持 <code class="bg-slate-100 px-1 rounded">+</code>、<code class="bg-slate-100 px-1 rounded">00</code> 或无前缀格式，自动批量解析国家与地区</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="batch-fill-demo" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">填入示例号码</button>
+            <button id="batch-clear-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">清空</button>
+          </div>
+        </div>
+
+        <textarea
+          id="batch-input"
+          rows="6"
+          placeholder="每行粘贴一个号码，例如：&#10;+1 (212) 555-0148&#10;0052 33 3812 9000&#10;5521988776655&#10;0049 89 1234567&#10;86 755 8888 6666"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm mono-num text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        ></textarea>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <button id="batch-run-btn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>开始批量识别</span>
+          </button>
+          <div id="batch-summary" class="hidden flex flex-wrap items-center gap-3 text-xs text-slate-600">
+            <span>共解析 <strong id="batch-count-total" class="text-slate-900">0</strong> 条</span>
+            <span>·</span>
+            <span>精确到地区 <strong id="batch-count-region" class="text-emerald-600">0</strong> 条</span>
+            <span>·</span>
+            <span>校验通过 <strong id="batch-count-valid" class="text-emerald-600">0</strong> 条</span>
+            <span>·</span>
+            <span>异常/疑似虚假 <strong id="batch-count-invalid" class="text-rose-600">0</strong> 条</span>
+            <button id="batch-export-csv" type="button" class="ml-2 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold border border-emerald-200 flex items-center gap-1.5 transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>导出 CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="batch-result-card" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3 text-left">#</th>
+                <th class="px-4 py-3 text-left">原始输入</th>
+                <th class="px-4 py-3 text-left">前缀类型</th>
+                <th class="px-4 py-3 text-left">国家 / 地区</th>
+                <th class="px-4 py-3 text-left">精确地区 (州/省/市)</th>
+                <th class="px-4 py-3 text-left">真实性校验</th>
+                <th class="px-4 py-3 text-left">号码类型</th>
+                <th class="px-4 py-3 text-left">标准 E.164</th>
+              </tr>
+            </thead>
+            <tbody id="batch-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: GLOBAL DIRECTORY -->
+    <section id="view-directory" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">全球国际电话区号大全</h2>
+            <p class="text-sm text-slate-500 mt-0.5">收录全球 <span id="dir-total-count">230+</span> 个国家与地区的国际拨号前缀（ITU-T E.164），支持中英文名、ISO 代码与区号搜索</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="dir-search" type="text" placeholder="搜索国家、英文名或区号..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-60" />
+            </div>
+            <select id="dir-continent" aria-label="按大洲筛选" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">全部大洲</option>
+              <option value="亚洲">亚洲</option>
+              <option value="欧洲">欧洲</option>
+              <option value="北美洲">北美洲</option>
+              <option value="南美洲">南美洲</option>
+              <option value="非洲">非洲</option>
+              <option value="大洋洲">大洋洲</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer select-none">
+              <input id="dir-region-only" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>仅看支持地区解析</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
+          <span>显示 <strong id="dir-filtered-count" class="text-slate-800">0</strong> 个国家/地区</span>
+          <span>点击「试测」可快速带入解析器</span>
+        </div>
+        <div class="overflow-x-auto max-h-[640px] overflow-y-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold text-slate-500 uppercase tracking-wider sticky top-0 z-10">
+              <tr>
+                <th class="px-4 py-3 text-left">国家 / 地区</th>
+                <th class="px-4 py-3 text-left">英文名</th>
+                <th class="px-4 py-3 text-left">ISO</th>
+                <th class="px-4 py-3 text-left">国际区号</th>
+                <th class="px-4 py-3 text-left">所属洲</th>
+                <th class="px-4 py-3 text-left">地区解析支持</th>
+                <th class="px-4 py-3 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="dir-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Area Code Explorer Modal -->
+  <div id="area-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div class="flex items-center gap-3">
+          <span id="modal-flag" class="text-3xl leading-none"></span>
+          <div>
+            <h3 id="modal-title" class="text-base font-bold text-slate-900"></h3>
+            <p id="modal-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="modal-close-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="px-5 py-3 border-b border-slate-100 bg-white flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="modal-search" type="text" placeholder="搜索区号、州/省或城市名..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <span id="modal-count" class="text-xs text-slate-500 shrink-0"></span>
+      </div>
+
+      <div id="modal-list" class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50/50">
+        <!-- Area code items -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">已复制</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <span>全球电话区号与地区归属地查询工具 · 全部计算均在浏览器本地完成</span>
+      <span>GDP 排名参考 IMF World Economic Outlook (Oct 2026) 名义 GDP 数据</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL ITU-T E.164 COUNTRIES & TERRITORIES DATABASE (230+ entries)
+    // Format: [iso, dialCode, cnName, enName, flag, continent, tz, nanpPrefixes?]
+    // =========================================================================
+    const COUNTRIES_RAW = [
+      ["US","1","美国","United States","🇺🇸","北美洲","America/New_York"],
+      ["CA","1","加拿大","Canada","🇨🇦","北美洲","America/Toronto"],
+      ["CN","86","中国","China","🇨🇳","亚洲","Asia/Shanghai"],
+      ["DE","49","德国","Germany","🇩🇪","欧洲","Europe/Berlin"],
+      ["JP","81","日本","Japan","🇯🇵","亚洲","Asia/Tokyo"],
+      ["GB","44","英国","United Kingdom","🇬🇧","欧洲","Europe/London"],
+      ["IN","91","印度","India","🇮🇳","亚洲","Asia/Kolkata"],
+      ["FR","33","法国","France","🇫🇷","欧洲","Europe/Paris"],
+      ["RU","7","俄罗斯","Russia","🇷🇺","欧洲","Europe/Moscow"],
+      ["IT","39","意大利","Italy","🇮🇹","欧洲","Europe/Rome"],
+      ["BR","55","巴西","Brazil","🇧🇷","南美洲","America/Sao_Paulo"],
+      ["KR","82","韩国","South Korea","🇰🇷","亚洲","Asia/Seoul"],
+      ["MX","52","墨西哥","Mexico","🇲🇽","北美洲","America/Mexico_City"],
+      ["AU","61","澳大利亚","Australia","🇦🇺","大洋洲","Australia/Sydney"],
+      ["ES","34","西班牙","Spain","🇪🇸","欧洲","Europe/Madrid"],
+      ["TR","90","土耳其","Turkey","🇹🇷","亚洲","Europe/Istanbul"],
+      ["ID","62","印度尼西亚","Indonesia","🇮🇩","亚洲","Asia/Jakarta"],
+      ["NL","31","荷兰","Netherlands","🇳🇱","欧洲","Europe/Amsterdam"],
+      ["SA","966","沙特阿拉伯","Saudi Arabia","🇸🇦","亚洲","Asia/Riyadh"],
+      ["CH","41","瑞士","Switzerland","🇨🇭","欧洲","Europe/Zurich"],
+      ["PL","48","波兰","Poland","🇵🇱","欧洲","Europe/Warsaw"],
+      ["TW","886","中国台湾","Taiwan","🇹🇼","亚洲","Asia/Taipei"],
+      ["BE","32","比利时","Belgium","🇧🇪","欧洲","Europe/Brussels"],
+      ["AR","54","阿根廷","Argentina","🇦🇷","南美洲","America/Argentina/Buenos_Aires"],
+      ["IL","972","以色列","Israel","🇮🇱","亚洲","Asia/Jerusalem"],
+      ["SE","46","瑞典","Sweden","🇸🇪","欧洲","Europe/Stockholm"],
+      ["IE","353","爱尔兰","Ireland","🇮🇪","欧洲","Europe/Dublin"],
+      ["SG","65","新加坡","Singapore","🇸🇬","亚洲","Asia/Singapore"],
+      ["AE","971","阿联酋","United Arab Emirates","🇦🇪","亚洲","Asia/Dubai"],
+      ["NO","47","挪威","Norway","🇳🇴","欧洲","Europe/Oslo"],
+      ["AT","43","奥地利","Austria","🇦🇹","欧洲","Europe/Vienna"],
+      ["TH","66","泰国","Thailand","🇹🇭","亚洲","Asia/Bangkok"],
+      ["CO","57","哥伦比亚","Colombia","🇨🇴","南美洲","America/Bogota"],
+      ["MY","60","马来西亚","Malaysia","🇲🇾","亚洲","Asia/Kuala_Lumpur"],
+      ["VN","84","越南","Vietnam","🇻🇳","亚洲","Asia/Ho_Chi_Minh"],
+      ["BD","880","孟加拉国","Bangladesh","🇧🇩","亚洲","Asia/Dhaka"],
+      ["PH","63","菲律宾","Philippines","🇵🇭","亚洲","Asia/Manila"],
+      ["DK","45","丹麦","Denmark","🇩🇰","欧洲","Europe/Copenhagen"],
+      ["ZA","27","南非","South Africa","🇿🇦","非洲","Africa/Johannesburg"],
+      ["RO","40","罗马尼亚","Romania","🇷🇴","欧洲","Europe/Bucharest"],
+      ["HK","852","中国香港","Hong Kong","🇭🇰","亚洲","Asia/Hong_Kong"],
+      ["PK","92","巴基斯坦","Pakistan","🇵🇰","亚洲","Asia/Karachi"],
+      ["EG","20","埃及","Egypt","🇪🇬","非洲","Africa/Cairo"],
+      ["CZ","420","捷克","Czech Republic","🇨🇿","欧洲","Europe/Prague"],
+      ["CL","56","智利","Chile","🇨🇱","南美洲","America/Santiago"],
+      ["PE","51","秘鲁","Peru","🇵🇪","南美洲","America/Lima"],
+      ["KZ","7","哈萨克斯坦","Kazakhstan","🇰🇿","亚洲","Asia/Almaty"],
+      ["NG","234","尼日利亚","Nigeria","🇳🇬","非洲","Africa/Lagos"],
+      ["PT","351","葡萄牙","Portugal","🇵🇹","欧洲","Europe/Lisbon"],
+      ["FI","358","芬兰","Finland","🇫🇮","欧洲","Europe/Helsinki"],
+      ["DZ","213","阿尔及利亚","Algeria","🇩🇿","非洲","Africa/Algiers"],
+      ["IR","98","伊朗","Iran","🇮🇷","亚洲","Asia/Tehran"],
+      ["GR","30","希腊","Greece","🇬🇷","欧洲","Europe/Athens"],
+      ["NZ","64","新西兰","New Zealand","🇳🇿","大洋洲","Pacific/Auckland"],
+      ["HU","36","匈牙利","Hungary","🇭🇺","欧洲","Europe/Budapest"],
+      ["CU","53","古巴","Cuba","🇨🇺","北美洲","America/Havana"],
+      ["IQ","964","伊拉克","Iraq","🇮🇶","亚洲","Asia/Baghdad"],
+      ["UA","380","乌克兰","Ukraine","🇺🇦","欧洲","Europe/Kyiv"],
+      ["QA","974","卡塔尔","Qatar","🇶🇦","亚洲","Asia/Qatar"],
+      ["MA","212","摩洛哥","Morocco","🇲🇦","非洲","Africa/Casablanca"],
+      ["UZ","998","乌兹别克斯坦","Uzbekistan","🇺🇿","亚洲","Asia/Tashkent"],
+      ["SK","421","斯洛伐克","Slovakia","🇸🇰","欧洲","Europe/Bratislava"],
+      ["AO","244","安哥拉","Angola","🇦🇴","非洲","Africa/Luanda"],
+      ["KE","254","肯尼亚","Kenya","🇰🇪","非洲","Africa/Nairobi"],
+      ["KW","965","科威特","Kuwait","🇰🇼","亚洲","Asia/Kuwait"],
+      ["BG","359","保加利亚","Bulgaria","🇧🇬","欧洲","Europe/Sofia"],
+      ["DO","1809","多米尼加","Dominican Republic","🇩🇴","北美洲","America/Santo_Domingo",["809","829","849"]],
+      ["EC","593","厄瓜多尔","Ecuador","🇪🇨","南美洲","America/Guayaquil"],
+      ["PR","1787","波多黎各","Puerto Rico","🇵🇷","北美洲","America/Puerto_Rico",["787","939"]],
+      ["GT","502","危地马拉","Guatemala","🇬🇹","北美洲","America/Guatemala"],
+      ["GH","233","加纳","Ghana","🇬🇭","非洲","Africa/Accra"],
+      ["ET","251","埃塞俄比亚","Ethiopia","🇪🇹","非洲","Africa/Addis_Ababa"],
+      ["VE","58","委内瑞拉","Venezuela","🇻🇪","南美洲","America/Caracas"],
+      ["CD","243","刚果(金)","DR Congo","🇨🇩","非洲","Africa/Kinshasa"],
+      ["OM","968","阿曼","Oman","🇴🇲","亚洲","Asia/Muscat"],
+      ["HR","385","克罗地亚","Croatia","🇭🇷","欧洲","Europe/Zagreb"],
+      ["CR","506","哥斯达黎加","Costa Rica","🇨🇷","北美洲","America/Costa_Rica"],
+      ["RS","381","塞尔维亚","Serbia","🇷🇸","欧洲","Europe/Belgrade"],
+      ["LK","94","斯里兰卡","Sri Lanka","🇱🇰","亚洲","Asia/Colombo"],
+      ["CI","225","科特迪瓦","Ivory Coast","🇨🇮","非洲","Africa/Abidjan"],
+      ["LU","352","卢森堡","Luxembourg","🇱🇺","欧洲","Europe/Luxembourg"],
+      ["BY","375","白俄罗斯","Belarus","🇧🇾","欧洲","Europe/Minsk"],
+      ["LT","370","立陶宛","Lithuania","🇱🇹","欧洲","Europe/Vilnius"],
+      ["PA","507","巴拿马","Panama","🇵🇦","北美洲","America/Panama"],
+      ["TZ","255","坦桑尼亚","Tanzania","🇹🇿","非洲","Africa/Dar_es_Salaam"],
+      ["UY","598","乌拉圭","Uruguay","🇺🇾","南美洲","America/Montevideo"],
+      ["AZ","994","阿塞拜疆","Azerbaijan","🇦🇿","亚洲","Asia/Baku"],
+      ["SI","386","斯洛文尼亚","Slovenia","🇸🇮","欧洲","Europe/Ljubljana"],
+      ["MM","95","缅甸","Myanmar","🇲🇲","亚洲","Asia/Yangon"],
+      ["TM","993","土库曼斯坦","Turkmenistan","🇹🇲","亚洲","Asia/Ashgabat"],
+      ["UG","256","乌干达","Uganda","🇺🇬","非洲","Africa/Kampala"],
+      ["ZW","263","津巴布韦","Zimbabwe","🇿🇼","非洲","Africa/Harare"],
+      ["JO","962","约旦","Jordan","🇯🇴","亚洲","Asia/Amman"],
+      ["CM","237","喀麦隆","Cameroon","🇨🇲","非洲","Africa/Douala"],
+      ["PY","595","巴拉圭","Paraguay","🇵🇾","南美洲","America/Asuncion"],
+      ["TN","216","突尼斯","Tunisia","🇹🇳","非洲","Africa/Tunis"],
+      ["LY","218","利比亚","Libya","🇱🇾","非洲","Africa/Tripoli"],
+      ["MO","853","中国澳门","Macau","🇲🇴","亚洲","Asia/Macau"],
+      ["KH","855","柬埔寨","Cambodia","🇰🇭","亚洲","Asia/Phnom_Penh"],
+      ["BO","591","玻利维亚","Bolivia","🇧🇴","南美洲","America/La_Paz"],
+      ["LV","371","拉脱维亚","Latvia","🇱🇻","欧洲","Europe/Riga"],
+      ["EE","372","爱沙尼亚","Estonia","🇪🇪","欧洲","Europe/Tallinn"],
+      ["BH","973","巴林","Bahrain","🇧🇭","亚洲","Asia/Bahrain"],
+      ["NP","977","尼泊尔","Nepal","🇳🇵","亚洲","Asia/Kathmandu"],
+      ["GN","224","几内亚","Guinea","🇬🇳","非洲","Africa/Conakry"],
+      ["CY","357","塞浦路斯","Cyprus","🇨🇾","欧洲","Asia/Nicosia"],
+      ["GE","995","格鲁吉亚","Georgia","🇬🇪","亚洲","Asia/Tbilisi"],
+      ["IS","354","冰岛","Iceland","🇮🇸","欧洲","Atlantic/Reykjavik"],
+      ["ZM","260","赞比亚","Zambia","🇿🇲","非洲","Africa/Lusaka"],
+      ["HN","504","洪都拉斯","Honduras","🇭🇳","北美洲","America/Tegucigalpa"],
+      ["GY","592","圭亚那","Guyana","🇬🇾","南美洲","America/Guyana"],
+      ["SV","503","萨尔瓦多","El Salvador","🇸🇻","北美洲","America/El_Salvador"],
+      ["SN","221","塞内加尔","Senegal","🇸🇳","非洲","Africa/Dakar"],
+      ["TT","1868","特立尼达和多巴哥","Trinidad and Tobago","🇹🇹","北美洲","America/Port_of_Spain",["868"]],
+      ["BA","387","波黑","Bosnia and Herzegovina","🇧🇦","欧洲","Europe/Sarajevo"],
+      ["SD","249","苏丹","Sudan","🇸🇩","非洲","Africa/Khartoum"],
+      ["AL","355","阿尔巴尼亚","Albania","🇦🇱","欧洲","Europe/Tirane"],
+      ["AM","374","亚美尼亚","Armenia","🇦🇲","亚洲","Asia/Yerevan"],
+      ["MT","356","马耳他","Malta","🇲🇹","欧洲","Europe/Malta"],
+      ["MN","976","蒙古","Mongolia","🇲🇳","亚洲","Asia/Ulaanbaatar"],
+      ["LB","961","黎巴嫩","Lebanon","🇱🇧","亚洲","Asia/Beirut"],
+      ["MZ","258","莫桑比克","Mozambique","🇲🇿","非洲","Africa/Maputo"],
+      ["ML","223","马里","Mali","🇲🇱","非洲","Africa/Bamako"],
+      ["BF","226","布基纳法索","Burkina Faso","🇧🇫","非洲","Africa/Ouagadougou"],
+      ["BW","267","博茨瓦纳","Botswana","🇧🇼","非洲","Africa/Gaborone"],
+      ["GA","241","加蓬","Gabon","🇬🇦","非洲","Africa/Libreville"],
+      ["BJ","229","贝宁","Benin","🇧🇯","非洲","Africa/Porto-Novo"],
+      ["JM","1876","牙买加","Jamaica","🇯🇲","北美洲","America/Jamaica",["876","658"]],
+      ["NI","505","尼加拉瓜","Nicaragua","🇳🇮","北美洲","America/Managua"],
+      ["NE","227","尼日尔","Niger","🇳🇪","非洲","Africa/Niamey"],
+      ["TD","235","乍得","Chad","🇹🇩","非洲","Africa/Ndjamena"],
+      ["MD","373","摩尔多瓦","Moldova","🇲🇩","欧洲","Europe/Chisinau"],
+      ["YE","967","也门","Yemen","🇾🇪","亚洲","Asia/Aden"],
+      ["MG","261","马达加斯加","Madagascar","🇲🇬","非洲","Indian/Antananarivo"],
+      ["MU","230","毛里求斯","Mauritius","🇲🇺","非洲","Indian/Mauritius"],
+      ["MK","389","北马其顿","North Macedonia","🇲🇰","欧洲","Europe/Skopje"],
+      ["AF","93","阿富汗","Afghanistan","🇦🇫","亚洲","Asia/Kabul"],
+      ["PG","675","巴布亚新几内亚","Papua New Guinea","🇵🇬","大洋洲","Pacific/Port_Moresby"],
+      ["LA","856","老挝","Laos","🇱🇦","亚洲","Asia/Vientiane"],
+      ["BN","673","文莱","Brunei","🇧🇳","亚洲","Asia/Brunei"],
+      ["CG","242","刚果(布)","Republic of the Congo","🇨🇬","非洲","Africa/Brazzaville"],
+      ["RW","250","卢旺达","Rwanda","🇷🇼","非洲","Africa/Kigali"],
+      ["KG","996","吉尔吉斯斯坦","Kyrgyzstan","🇰🇬","亚洲","Asia/Bishkek"],
+      ["BS","1242","巴哈马","Bahamas","🇧🇸","北美洲","America/Nassau",["242"]],
+      ["TJ","992","塔吉克斯坦","Tajikistan","🇹🇯","亚洲","Asia/Dushanbe"],
+      ["NA","264","纳米比亚","Namibia","🇳🇦","非洲","Africa/Windhoek"],
+      ["MW","265","马拉维","Malawi","🇲🇼","非洲","Africa/Blantyre"],
+      ["GQ","240","赤道几内亚","Equatorial Guinea","🇬🇶","非洲","Africa/Malabo"],
+      ["SO","252","索马里","Somalia","🇸🇴","非洲","Africa/Mogadishu"],
+      ["MR","222","毛里塔尼亚","Mauritania","🇲🇷","非洲","Africa/Nouakchott"],
+      ["TG","228","多哥","Togo","🇹🇬","非洲","Africa/Lome"],
+      ["ME","382","黑山","Montenegro","🇲🇪","欧洲","Europe/Podgorica"],
+      ["HT","509","海地","Haiti","🇭🇹","北美洲","America/Port-au-Prince"],
+      ["SY","963","叙利亚","Syria","🇸🇾","亚洲","Asia/Damascus"],
+      ["PS","970","巴勒斯坦","Palestine","🇵🇸","亚洲","Asia/Hebron"],
+      ["KP","850","朝鲜","North Korea","🇰🇵","亚洲","Asia/Pyongyang"],
+      ["MV","960","马尔代夫","Maldives","🇲🇻","亚洲","Indian/Maldives"],
+      ["BB","1246","巴巴多斯","Barbados","🇧🇧","北美洲","America/Barbados",["246"]],
+      ["FJ","679","斐济","Fiji","🇫🇯","大洋洲","Pacific/Fiji"],
+      ["SZ","268","斯威士兰","Eswatini","🇸🇿","非洲","Africa/Mbabane"],
+      ["LR","231","利比里亚","Liberia","🇱🇷","非洲","Africa/Monrovia"],
+      ["SL","232","塞拉利昂","Sierra Leone","🇸🇱","非洲","Africa/Freetown"],
+      ["DJ","253","吉布提","Djibouti","🇩🇯","非洲","Africa/Djibouti"],
+      ["SR","597","苏里南","Suriname","🇸🇷","南美洲","America/Paramaribo"],
+      ["AD","376","安道尔","Andorra","🇦🇩","欧洲","Europe/Andorra"],
+      ["BI","257","布隆迪","Burundi","🇧🇮","非洲","Africa/Bujumbura"],
+      ["BZ","501","伯利兹","Belize","🇧🇿","北美洲","America/Belize"],
+      ["BT","975","不丹","Bhutan","🇧🇹","亚洲","Asia/Thimphu"],
+      ["CF","236","中非","Central African Republic","🇨🇫","非洲","Africa/Bangui"],
+      ["CV","238","佛得角","Cape Verde","🇨🇻","非洲","Atlantic/Cape_Verde"],
+      ["GM","220","冈比亚","Gambia","🇬🇲","非洲","Africa/Banjul"],
+      ["LC","1758","圣卢西亚","Saint Lucia","🇱🇨","北美洲","America/St_Lucia",["758"]],
+      ["LS","266","莱索托","Lesotho","🇱🇸","非洲","Africa/Maseru"],
+      ["ER","291","厄立特里亚","Eritrea","🇪🇷","非洲","Africa/Asmara"],
+      ["GW","245","几内亚比绍","Guinea-Bissau","🇬🇼","非洲","Africa/Bissau"],
+      ["SC","248","塞舌尔","Seychelles","🇸🇨","非洲","Indian/Mahe"],
+      ["AG","1268","安提瓜和巴布达","Antigua and Barbuda","🇦🇬","北美洲","America/Antigua",["268"]],
+      ["SM","378","圣马力诺","San Marino","🇸🇲","欧洲","Europe/San_Marino"],
+      ["TL","670","东帝汶","Timor-Leste","🇹🇱","亚洲","Asia/Dili"],
+      ["SB","677","所罗门群岛","Solomon Islands","🇸🇧","大洋洲","Pacific/Guadalcanal"],
+      ["KM","269","科摩罗","Comoros","🇰🇲","非洲","Indian/Comoro"],
+      ["GD","1473","格林纳达","Grenada","🇬🇩","北美洲","America/Grenada",["473"]],
+      ["VU","678","瓦努阿图","Vanuatu","🇻🇺","大洋洲","Pacific/Efate"],
+      ["KN","1869","圣基茨和尼维斯","Saint Kitts and Nevis","🇰🇳","北美洲","America/St_Kitts",["869"]],
+      ["VC","1784","圣文森特和格林纳丁斯","Saint Vincent and the Grenadines","🇻🇨","北美洲","America/St_Vincent",["784"]],
+      ["WS","685","萨摩亚","Samoa","🇼🇸","大洋洲","Pacific/Apia"],
+      ["ST","239","圣多美和普林西比","São Tomé and Príncipe","🇸🇹","非洲","Africa/Sao_Tome"],
+      ["DM","1767","多米尼克","Dominica","🇩🇲","北美洲","America/Dominica",["767"]],
+      ["TO","676","汤加","Tonga","🇹🇴","大洋洲","Pacific/Tongatapu"],
+      ["FM","691","密克罗尼西亚","Micronesia","🇫🇲","大洋洲","Pacific/Pohnpei"],
+      ["KI","686","基里巴斯","Kiribati","🇰🇮","大洋洲","Pacific/Tarawa"],
+      ["PW","680","帕劳","Palau","🇵🇼","大洋洲","Pacific/Palau"],
+      ["MH","692","马绍尔群岛","Marshall Islands","🇲🇭","大洋洲","Pacific/Majuro"],
+      ["NR","674","瑙鲁","Nauru","🇳🇷","大洋洲","Pacific/Nauru"],
+      ["TV","688","图瓦卢","Tuvalu","🇹🇻","大洋洲","Pacific/Funafuti"],
+      ["LI","423","列支敦士登","Liechtenstein","🇱🇮","欧洲","Europe/Vaduz"],
+      ["MC","377","摩纳哥","Monaco","🇲🇨","欧洲","Europe/Monaco"],
+      ["VA","379","梵蒂冈","Vatican City","🇻🇦","欧洲","Europe/Vatican"],
+      ["XK","383","科索沃","Kosovo","🇽🇰","欧洲","Europe/Belgrade"],
+      ["SS","211","南苏丹","South Sudan","🇸🇸","非洲","Africa/Juba"],
+      ["BM","1441","百慕大","Bermuda","🇧🇲","北美洲","Atlantic/Bermuda",["441"]],
+      ["KY","1345","开曼群岛","Cayman Islands","🇰🇾","北美洲","America/Cayman",["345"]],
+      ["VG","1284","英属维尔京群岛","British Virgin Islands","🇻🇬","北美洲","America/Tortola",["284"]],
+      ["VI","1340","美属维尔京群岛","U.S. Virgin Islands","🇻🇮","北美洲","America/St_Thomas",["340"]],
+      ["TC","1649","特克斯和凯科斯群岛","Turks and Caicos","🇹🇨","北美洲","America/Grand_Turk",["649"]],
+      ["AI","1264","安圭拉","Anguilla","🇦🇮","北美洲","America/Anguilla",["264"]],
+      ["MS","1664","蒙特塞拉特","Montserrat","🇲🇸","北美洲","America/Montserrat",["664"]],
+      ["SX","1721","荷属圣马丁","Sint Maarten","🇸🇽","北美洲","America/Lower_Princes",["721"]],
+      ["GU","1671","关岛","Guam","🇬🇺","大洋洲","Pacific/Guam",["671"]],
+      ["MP","1670","北马里亚纳群岛","Northern Mariana Islands","🇲🇵","大洋洲","Pacific/Saipan",["670"]],
+      ["AS","1684","美属萨摩亚","American Samoa","🇦🇸","大洋洲","Pacific/Pago_Pago",["684"]],
+      ["AW","297","阿鲁巴","Aruba","🇦🇼","北美洲","America/Aruba"],
+      ["CW","599","库拉索","Curaçao","🇨🇼","北美洲","America/Curacao"],
+      ["GL","299","格陵兰","Greenland","🇬🇱","北美洲","America/Nuuk"],
+      ["FO","298","法罗群岛","Faroe Islands","🇫🇴","欧洲","Atlantic/Faroe"],
+      ["GI","350","直布罗陀","Gibraltar","🇬🇮","欧洲","Europe/Gibraltar"],
+      ["NC","687","新喀里多尼亚","New Caledonia","🇳🇨","大洋洲","Pacific/Noumea"],
+      ["PF","689","法属波利尼西亚","French Polynesia","🇵🇫","大洋洲","Pacific/Tahiti"],
+      ["RE","262","留尼汪","Réunion","🇷🇪","非洲","Indian/Reunion"],
+      ["GP","590","瓜德罗普","Guadeloupe","🇬🇵","北美洲","America/Guadeloupe"],
+      ["MQ","596","马提尼克","Martinique","🇲🇶","北美洲","America/Martinique"],
+      ["GF","594","法属圭亚那","French Guiana","🇬🇫","南美洲","America/Cayenne"],
+      ["PM","508","圣皮埃尔和密克隆","Saint Pierre and Miquelon","🇵🇲","北美洲","America/Miquelon"],
+      ["FK","500","福克兰群岛","Falkland Islands","🇫🇰","南美洲","Atlantic/Stanley"],
+      ["SH","290","圣赫勒拿","Saint Helena","🇸🇭","非洲","Atlantic/St_Helena"],
+      ["CK","682","库克群岛","Cook Islands","🇨🇰","大洋洲","Pacific/Rarotonga"],
+      ["NU","683","纽埃","Niue","🇳🇺","大洋洲","Pacific/Niue"],
+      ["TK","690","托克劳","Tokelau","🇹🇰","大洋洲","Pacific/Fakaofo"],
+      ["WF","681","瓦利斯和富图纳","Wallis and Futuna","🇼🇫","大洋洲","Pacific/Wallis"],
+      ["IO","246","英属印度洋领地","British Indian Ocean Territory","🇮🇴","亚洲","Indian/Chagos"],
+      ["NF","672","诺福克岛","Norfolk Island","🇳🇫","大洋洲","Pacific/Norfolk"],
+      ["AC","247","阿森松岛","Ascension Island","🇦🇨","非洲","Atlantic/St_Helena"]
+    ];
+
+    const COUNTRIES = COUNTRIES_RAW.map(c => ({
+      iso: c[0], dial: c[1], cn: c[2], en: c[3], flag: c[4], continent: c[5], tz: c[6], nanp: c[7] || null
+    }));
+
+    const COUNTRY_BY_ISO = Object.fromEntries(COUNTRIES.map(c => [c.iso, c]));
+
+    // =========================================================================
+    // 2. IMF 2026 NOMINAL GDP METADATA FOR 16 REGION-SUPPORTED COUNTRIES
+    // Grounded in IMF World Economic Outlook (Oct 2026) Nominal GDP
+    // =========================================================================
+    const REGION_COUNTRIES_META = {
+      US: { gdpRank: 1, gdpT: 32.64, gdpLabel: "$32.64T", scope: "both", scopeLabel: "手机+固话均精确到州/市", note: "北美编号计划 (NANP)，前3位区号直接对应州与都会区", sample: "+1 415 890 1234" },
+      CN: { gdpRank: 2, gdpT: 21.55, gdpLabel: "$21.55T", scope: "landline", scopeLabel: "固话精确到城市 · 手机识别运营商", note: "固话 2-4 位长途区号对应城市，13x-19x 识别运营商", sample: "0086 21 6888 8888" },
+      DE: { gdpRank: 3, gdpT: 5.47, gdpLabel: "$5.47T", scope: "landline", scopeLabel: "固话区号精确到城市", note: "Vorwahl 地理区号 (2-5位) 精确到主要城市，015/016/017 为手机", sample: "+49 89 2345 6789" },
+      JP: { gdpRank: 4, gdpT: 4.34, gdpLabel: "$4.34T", scope: "landline", scopeLabel: "固话区号精确到都道府县/市", note: "市外局番精确到城市，070/080/090 为移动号码", sample: "0081 3 5555 1234" },
+      GB: { gdpRank: 5, gdpT: 4.27, gdpLabel: "$4.27T", scope: "landline", scopeLabel: "固话区号精确到城市/地区", note: "01/02 开头地理区号精确至城市，07 开头为移动号码", sample: "442079460958" },
+      IN: { gdpRank: 6, gdpT: 4.06, gdpLabel: "$4.06T", scope: "landline", scopeLabel: "固话 STD 区号精确到城市", note: "STD 区号 (2-4位) 精确到主要城市，6-9 开头 10 位为手机", sample: "+91 22 2650 1234" },
+      FR: { gdpRank: 7, gdpT: 3.55, gdpLabel: "$3.55T", scope: "landline", scopeLabel: "固话精确到大区 (01-05)", note: "01 巴黎大区、02 西北、03 东北、04 东南、05 西南，06/07 为手机", sample: "+33 1 42 68 53 00" },
+      RU: { gdpRank: 8, gdpT: 2.86, gdpLabel: "$2.86T", scope: "landline", scopeLabel: "固话区号精确到州/市", note: "3位地理区号精确到主要联邦主体与城市，9xx 为手机", sample: "+7 495 123 45 67" },
+      IT: { gdpRank: 9, gdpT: 2.70, gdpLabel: "$2.70T", scope: "landline", scopeLabel: "固话区号精确到城市", note: "固话保留首位 0 (如 06 罗马、02 米兰)，3xx 为移动号码", sample: "+39 02 8901 2345" },
+      BR: { gdpRank: 10, gdpT: 2.65, gdpLabel: "$2.65T", scope: "both", scopeLabel: "手机+固话均精确到州/市 (67个DDD全覆盖)", note: "全巴西 67 个 2 位 DDD 区号全收录，手机(9位)与固话(8位)均带地理区号", sample: "5511987654321" },
+      CA: { gdpRank: 11, gdpT: 2.49, gdpLabel: "$2.49T", scope: "both", scopeLabel: "手机+固话均精确到省/市", note: "北美编号计划 (NANP)，前3位区号直接对应加拿大各省与大都会", sample: "+1 416 555 0198" },
+      KR: { gdpRank: 12, gdpT: 2.25, gdpLabel: "$2.25T", scope: "landline", scopeLabel: "固话区号全境精确到道/广域市", note: "覆盖全韩 17 个道/广域市区号，010 为移动号码", sample: "+82 2 3456 7890" },
+      MX: { gdpRank: 13, gdpT: 2.18, gdpLabel: "$2.18T", scope: "both", scopeLabel: "手机+固话均精确到州/市 (32州全覆盖)", note: "统一 10 位拨号，2位(55/56/33/81)及3位 LADA 区号同时覆盖手机与固话", sample: "0052 55 4123 5678" },
+      AU: { gdpRank: 14, gdpT: 2.11, gdpLabel: "$2.11T", scope: "landline", scopeLabel: "固话精确到州/领地", note: "02 新州/首都、03 维州/塔州、07 昆州、08 西澳/南澳/北领地，04 为手机", sample: "+61 2 9374 4000" },
+      ES: { gdpRank: 15, gdpT: 2.09, gdpLabel: "$2.09T", scope: "landline", scopeLabel: "固话精确到省份", note: "9xx/8xx 开头 2-3 位省份码覆盖西班牙全境，6xx/7xx 为手机", sample: "+34 91 555 12 34" },
+      AR: { gdpRank: 24, gdpT: 0.77, gdpLabel: "$0.77T", scope: "both", scopeLabel: "手机+固话均精确到省/市 (24省全覆盖)", note: "完整覆盖阿根廷 24 个省与联邦首府，支持手机前缀 9 (+54 9 11...) 及固话", sample: "+54 9 11 4567 8900" },
+      VN: { gdpRank: 35, gdpT: 0.54, gdpLabel: "$0.54T", scope: "landline", scopeLabel: "固话精确到全境 63 省/直辖市", note: "完整收录越南 63 个省与直辖市 2xx 地理区号 (含河内 24、胡志明市 28)", sample: "+84 24 3825 1234" },
+      KZ: { gdpRank: 47, gdpT: 0.40, gdpLabel: "$0.40T", scope: "landline", scopeLabel: "固话精确到全境 20 州/直辖市", note: "完整覆盖哈萨克斯坦 20 个州及直辖市 71x/72x 地理区号 (70x/77x 为手机)", sample: "+7 727 250 1234" }
+    };
+
+    // =========================================================================
+    // 3. COMPREHENSIVE BILINGUAL AREA CODE DATABASES [Native Language, 中文翻译]
+    // =========================================================================
+
+    // USA (NANP +1) — English (Native) + 中文
+    const US_AREA_CODES = {
+      "201":["New Jersey · Jersey City / Hackensack","新泽西州 · 泽西市/哈肯萨克"],
+      "202":["District of Columbia · Washington, D.C.","华盛顿哥伦比亚特区"],
+      "203":["Connecticut · New Haven / Bridgeport","康涅狄格州 · 纽黑文/布里奇波特"],
+      "205":["Alabama · Birmingham","阿拉巴马州 · 伯明翰"],
+      "206":["Washington · Seattle","华盛顿州 · 西雅图"],
+      "207":["Maine · Portland / Statewide","缅因州 · 波特兰/全州"],
+      "208":["Idaho · Boise / Statewide","爱达荷州 · 博伊西/全州"],
+      "209":["California · Stockton / Modesto","加利福尼亚州 · 斯托克顿/莫德斯托"],
+      "210":["Texas · San Antonio","得克萨斯州 · 圣安东尼奥"],
+      "212":["New York · Manhattan (NYC)","纽约州 · 纽约市曼哈顿"],
+      "213":["California · Downtown Los Angeles","加利福尼亚州 · 洛杉矶市中心"],
+      "214":["Texas · Dallas","得克萨斯州 · 达拉斯"],
+      "215":["Pennsylvania · Philadelphia","宾夕法尼亚州 · 费城"],
+      "216":["Ohio · Cleveland","俄亥俄州 · 克利夫兰"],
+      "217":["Illinois · Springfield / Champaign","伊利诺伊州 · 斯普林菲尔德/香槟"],
+      "218":["Minnesota · Duluth / Northern MN","明尼苏达州 · 德卢斯/北部"],
+      "219":["Indiana · Gary / Northwest IN","印第安纳州 · 加里/西北部"],
+      "220":["Ohio · Newark / Central OH","俄亥俄州 · 纽瓦克/中部"],
+      "223":["Pennsylvania · Harrisburg / Lancaster","宾夕法尼亚州 · 哈里斯堡/兰开斯特"],
+      "224":["Illinois · North Chicago Suburbs","伊利诺伊州 · 芝加哥北郊"],
+      "225":["Louisiana · Baton Rouge","路易斯安那州 · 巴吞鲁日"],
+      "228":["Mississippi · Biloxi / Gulf Coast","密西西比州 · 比洛克西/墨西哥湾沿岸"],
+      "229":["Georgia · Albany / Valdosta","佐治亚州 · 奥尔巴尼/瓦尔多斯塔"],
+      "231":["Michigan · Muskegon / Traverse City","密歇根州 · 马斯基根/特拉弗斯城"],
+      "234":["Ohio · Akron / Canton","俄亥俄州 · 阿克伦/坎顿"],
+      "239":["Florida · Fort Myers / Naples","佛罗里达州 · 迈尔斯堡/那不勒斯"],
+      "240":["Maryland · Rockville / Western MD","马里兰州 · 罗克维尔/西北部"],
+      "248":["Michigan · Troy / North Detroit Suburbs","密歇根州 · 特洛伊/底特律北郊"],
+      "251":["Alabama · Mobile","阿拉巴马州 · 莫比尔"],
+      "252":["North Carolina · Greenville / Eastern NC","北卡罗来纳州 · 格林维尔/东部"],
+      "253":["Washington · Tacoma","华盛顿州 · 塔科马"],
+      "254":["Texas · Waco / Killeen","得克萨斯州 · 韦科/基林"],
+      "256":["Alabama · Huntsville","阿拉巴马州 · 亨茨维尔"],
+      "260":["Indiana · Fort Wayne","印第安纳州 · 韦恩堡"],
+      "262":["Wisconsin · Kenosha / Milwaukee Suburbs","威斯康星州 · 基诺沙/密尔沃基郊区"],
+      "267":["Pennsylvania · Philadelphia","宾夕法尼亚州 · 费城"],
+      "269":["Michigan · Kalamazoo","密歇根州 · 卡拉马祖"],
+      "270":["Kentucky · Bowling Green / Western KY","肯塔基州 · 鲍灵格林/西部"],
+      "272":["Pennsylvania · Scranton","宾夕法尼亚州 · 斯克兰顿"],
+      "276":["Virginia · Southwest VA","弗吉尼亚州 · 西南部"],
+      "279":["California · Sacramento","加利福尼亚州 · 萨克拉门托"],
+      "281":["Texas · Houston","得克萨斯州 · 休斯敦"],
+      "301":["Maryland · Silver Spring / Western MD","马里兰州 · 银泉/西北部"],
+      "302":["Delaware · Wilmington / Statewide","特拉华州 · 威尔明顿/全州"],
+      "303":["Colorado · Denver","科罗拉多州 · 丹佛"],
+      "304":["West Virginia · Charleston / Statewide","西弗吉尼亚州 · 查尔斯顿/全州"],
+      "305":["Florida · Miami","佛罗里达州 · 迈阿密"],
+      "307":["Wyoming · Cheyenne / Statewide","怀俄明州 · 夏延/全州"],
+      "308":["Nebraska · Western NE","内布拉斯加州 · 西部"],
+      "309":["Illinois · Peoria","伊利诺伊州 · 皮奥里亚"],
+      "310":["California · West Los Angeles / Santa Monica","加利福尼亚州 · 洛杉矶西部/圣莫尼卡"],
+      "312":["Illinois · Downtown Chicago","伊利诺伊州 · 芝加哥市中心"],
+      "313":["Michigan · Detroit","密歇根州 · 底特律"],
+      "314":["Missouri · St. Louis","密苏里州 · 圣路易斯"],
+      "315":["New York · Syracuse / Utica","纽约州 · 雪城/尤蒂卡"],
+      "316":["Kansas · Wichita","堪萨斯州 · 威奇托"],
+      "317":["Indiana · Indianapolis","印第安纳州 · 印第安纳波利斯"],
+      "318":["Louisiana · Shreveport","路易斯安那州 · 什里夫波特"],
+      "319":["Iowa · Cedar Rapids","艾奥瓦州 · 锡达拉皮兹"],
+      "320":["Minnesota · St. Cloud","明尼苏达州 · 圣克劳德"],
+      "321":["Florida · Orlando / Space Coast","佛罗里达州 · 奥兰多/太空海岸"],
+      "323":["California · Los Angeles","加利福尼亚州 · 洛杉矶"],
+      "325":["Texas · Abilene","得克萨斯州 · 阿比林"],
+      "326":["Ohio · Dayton","俄亥俄州 · 代顿"],
+      "330":["Ohio · Akron / Youngstown","俄亥俄州 · 阿克伦/扬斯敦"],
+      "331":["Illinois · Aurora / West Chicago Suburbs","伊利诺伊州 · 奥罗拉/芝加哥西郊"],
+      "332":["New York · Manhattan (NYC)","纽约州 · 纽约市曼哈顿"],
+      "334":["Alabama · Montgomery","阿拉巴马州 · 蒙哥马利"],
+      "336":["North Carolina · Greensboro","北卡罗来纳州 · 格林斯伯勒"],
+      "337":["Louisiana · Lafayette","路易斯安那州 · 拉斐特"],
+      "339":["Massachusetts · Boston Suburbs","马萨诸塞州 · 波士顿郊区"],
+      "341":["California · Oakland / East Bay","加利福尼亚州 · 奥克兰/东湾"],
+      "346":["Texas · Houston","得克萨斯州 · 休斯敦"],
+      "347":["New York · NYC (Brooklyn / Queens / Bronx)","纽约州 · 纽约市(布鲁克林/皇后区/布朗克斯)"],
+      "350":["California · Stockton","加利福尼亚州 · 斯托克顿"],
+      "351":["Massachusetts · Lowell / Northeast MA","马萨诸塞州 · 洛厄尔/东北部"],
+      "352":["Florida · Gainesville / Ocala","佛罗里达州 · 盖恩斯维尔/奥卡拉"],
+      "360":["Washington · Olympia / Vancouver","华盛顿州 · 奥林匹亚/温哥华"],
+      "361":["Texas · Corpus Christi","得克萨斯州 · 科珀斯克里斯蒂"],
+      "364":["Kentucky · Western KY","肯塔基州 · 西部"],
+      "380":["Ohio · Columbus","俄亥俄州 · 哥伦布"],
+      "385":["Utah · Salt Lake City","犹他州 · 盐湖城"],
+      "386":["Florida · Daytona Beach","佛罗里达州 · 代托纳比奇"],
+      "401":["Rhode Island · Providence / Statewide","罗得岛州 · 普罗维登斯/全州"],
+      "402":["Nebraska · Omaha / Lincoln","内布拉斯加州 · 奥马哈/林肯"],
+      "404":["Georgia · Atlanta","佐治亚州 · 亚特兰大"],
+      "405":["Oklahoma · Oklahoma City","俄克拉荷马州 · 俄克拉荷马城"],
+      "406":["Montana · Billings / Statewide","蒙大拿州 · 比林斯/全州"],
+      "407":["Florida · Orlando","佛罗里达州 · 奥兰多"],
+      "408":["California · San Jose / Silicon Valley","加利福尼亚州 · 圣何塞/硅谷"],
+      "409":["Texas · Beaumont / Galveston","得克萨斯州 · 博蒙特/加尔维斯敦"],
+      "410":["Maryland · Baltimore","马里兰州 · 巴尔的摩"],
+      "412":["Pennsylvania · Pittsburgh","宾夕法尼亚州 · 匹兹堡"],
+      "413":["Massachusetts · Springfield / Western MA","马萨诸塞州 · 斯普林菲尔德/西部"],
+      "414":["Wisconsin · Milwaukee","威斯康星州 · 密尔沃基"],
+      "415":["California · San Francisco","加利福尼亚州 · 旧金山"],
+      "417":["Missouri · Springfield","密苏里州 · 斯普林菲尔德"],
+      "419":["Ohio · Toledo","俄亥俄州 · 托莱多"],
+      "423":["Tennessee · Chattanooga","田纳西州 · 查塔努加"],
+      "424":["California · West Los Angeles","加利福尼亚州 · 洛杉矶西部"],
+      "425":["Washington · Bellevue / Eastside","华盛顿州 · 贝尔维尤/西雅图东郊"],
+      "430":["Texas · Tyler / Northeast TX","得克萨斯州 · 泰勒/东北部"],
+      "432":["Texas · Midland / Odessa","得克萨斯州 · 米德兰/敖德萨"],
+      "434":["Virginia · Charlottesville / Lynchburg","弗吉尼亚州 · 夏洛茨维尔/林奇堡"],
+      "435":["Utah · St. George / Park City","犹他州 · 圣乔治/帕克城"],
+      "440":["Ohio · Cleveland Suburbs","俄亥俄州 · 克利夫兰郊区"],
+      "442":["California · Palm Springs / Oceanside","加利福尼亚州 · 棕榈泉/欧申赛德"],
+      "443":["Maryland · Baltimore","马里兰州 · 巴尔的摩"],
+      "445":["Pennsylvania · Philadelphia","宾夕法尼亚州 · 费城"],
+      "447":["Illinois · Springfield","伊利诺伊州 · 斯普林菲尔德"],
+      "458":["Oregon · Eugene / Bend","俄勒冈州 · 尤金/本德"],
+      "463":["Indiana · Indianapolis","印第安纳州 · 印第安纳波利斯"],
+      "469":["Texas · Dallas","得克萨斯州 · 达拉斯"],
+      "470":["Georgia · Atlanta","佐治亚州 · 亚特兰大"],
+      "475":["Connecticut · New Haven / Stamford","康涅狄格州 · 纽黑文/斯坦福"],
+      "478":["Georgia · Macon","佐治亚州 · 梅肯"],
+      "479":["Arkansas · Fayetteville / Fort Smith","阿肯色州 · 费耶特维尔/史密斯堡"],
+      "480":["Arizona · Scottsdale / Mesa","亚利桑那州 · 斯科茨代尔/梅萨"],
+      "484":["Pennsylvania · Allentown / Philadelphia Suburbs","宾夕法尼亚州 · 阿伦敦/费城郊区"],
+      "501":["Arkansas · Little Rock","阿肯色州 · 小石城"],
+      "502":["Kentucky · Louisville","肯塔基州 · 路易斯维尔"],
+      "503":["Oregon · Portland","俄勒冈州 · 波特兰"],
+      "504":["Louisiana · New Orleans","路易斯安那州 · 新奥尔良"],
+      "505":["New Mexico · Albuquerque / Santa Fe","新墨西哥州 · 阿尔伯克基/圣菲"],
+      "507":["Minnesota · Rochester / Southern MN","明尼苏达州 · 罗切斯特/南部"],
+      "508":["Massachusetts · Worcester / Cape Cod","马萨诸塞州 · 伍斯特/科德角"],
+      "509":["Washington · Spokane / Eastern WA","华盛顿州 · 斯波坎/东部"],
+      "510":["California · Oakland / Berkeley","加利福尼亚州 · 奥克兰/伯克利"],
+      "512":["Texas · Austin","得克萨斯州 · 奥斯汀"],
+      "513":["Ohio · Cincinnati","俄亥俄州 · 辛辛那提"],
+      "515":["Iowa · Des Moines","艾奥瓦州 · 得梅因"],
+      "516":["New York · Nassau County (Long Island)","纽约州 · 长岛拿骚县"],
+      "517":["Michigan · Lansing","密歇根州 · 兰辛"],
+      "518":["New York · Albany","纽约州 · 奥尔巴尼"],
+      "520":["Arizona · Tucson","亚利桑那州 · 图森"],
+      "530":["California · Redding / Davis","加利福尼亚州 · 雷丁/戴维斯"],
+      "531":["Nebraska · Omaha","内布拉斯加州 · 奥马哈"],
+      "534":["Wisconsin · Eau Claire","威斯康星州 · 欧克莱尔"],
+      "539":["Oklahoma · Tulsa","俄克拉荷马州 · 塔尔萨"],
+      "540":["Virginia · Roanoke / Fredericksburg","弗吉尼亚州 · 罗阿诺克/弗雷德里克斯堡"],
+      "541":["Oregon · Eugene / Medford","俄勒冈州 · 尤金/梅德福"],
+      "551":["New Jersey · Jersey City / Bergen County","新泽西州 · 泽西市/卑尔根县"],
+      "559":["California · Fresno","加利福尼亚州 · 弗雷斯诺"],
+      "561":["Florida · West Palm Beach / Boca Raton","佛罗里达州 · 西棕榈滩/博卡拉顿"],
+      "562":["California · Long Beach / Whittier","加利福尼亚州 · 长滩/惠蒂尔"],
+      "563":["Iowa · Davenport","艾奥瓦州 · 达文波特"],
+      "564":["Washington · Western WA","华盛顿州 · 西部"],
+      "567":["Ohio · Toledo","俄亥俄州 · 托莱多"],
+      "570":["Pennsylvania · Scranton / Wilkes-Barre","宾夕法尼亚州 · 斯克兰顿/威尔克斯-巴里"],
+      "571":["Virginia · Arlington / Northern VA","弗吉尼亚州 · 阿灵顿/北弗吉尼亚"],
+      "572":["Oklahoma · Oklahoma City","俄克拉荷马州 · 俄克拉荷马城"],
+      "573":["Missouri · Columbia / Jefferson City","密苏里州 · 哥伦比亚/杰斐逊城"],
+      "574":["Indiana · South Bend","印第安纳州 · 南本德"],
+      "575":["New Mexico · Las Cruces","新墨西哥州 · 拉斯克鲁塞斯"],
+      "580":["Oklahoma · Lawton / Western OK","俄克拉荷马州 · 劳顿/西部"],
+      "585":["New York · Rochester","纽约州 · 罗切斯特"],
+      "586":["Michigan · Warren / Macomb County","密歇根州 · 沃伦/底特律东北郊"],
+      "601":["Mississippi · Jackson","密西西比州 · 杰克逊"],
+      "602":["Arizona · Phoenix","亚利桑那州 · 菲尼克斯(凤凰城)"],
+      "603":["New Hampshire · Manchester / Statewide","新罕布什尔州 · 曼彻斯特/全州"],
+      "605":["South Dakota · Sioux Falls / Statewide","南达科他州 · 苏福尔斯/全州"],
+      "606":["Kentucky · Eastern KY","肯塔基州 · 东部"],
+      "607":["New York · Binghamton / Ithaca","纽约州 · 宾厄姆顿/伊萨卡"],
+      "608":["Wisconsin · Madison","威斯康星州 · 麦迪逊"],
+      "609":["New Jersey · Trenton / Atlantic City","新泽西州 · 特伦顿/大西洋城"],
+      "610":["Pennsylvania · Allentown / Reading","宾夕法尼亚州 · 阿伦敦/雷丁"],
+      "612":["Minnesota · Minneapolis","明尼苏达州 · 明尼阿波利斯"],
+      "614":["Ohio · Columbus","俄亥俄州 · 哥伦布"],
+      "615":["Tennessee · Nashville","田纳西州 · 纳什维尔"],
+      "616":["Michigan · Grand Rapids","密歇根州 · 大急流城"],
+      "617":["Massachusetts · Boston / Cambridge","马萨诸塞州 · 波士顿/剑桥"],
+      "618":["Illinois · Southern IL","伊利诺伊州 · 南部"],
+      "619":["California · San Diego","加利福尼亚州 · 圣迭戈"],
+      "620":["Kansas · Southern KS","堪萨斯州 · 南部"],
+      "623":["Arizona · Glendale / West Phoenix","亚利桑那州 · 格伦代尔/菲尼克斯西郊"],
+      "626":["California · Pasadena / San Gabriel Valley","加利福尼亚州 · 帕萨迪纳/圣盖博谷"],
+      "628":["California · San Francisco","加利福尼亚州 · 旧金山"],
+      "629":["Tennessee · Nashville","田纳西州 · 纳什维尔"],
+      "630":["Illinois · Naperville / West Chicago Suburbs","伊利诺伊州 · 内珀维尔/芝加哥西郊"],
+      "631":["New York · Suffolk County (Long Island)","纽约州 · 长岛萨福克县"],
+      "636":["Missouri · St. Charles","密苏里州 · 圣查尔斯"],
+      "640":["New Jersey · Trenton","新泽西州 · 特伦顿"],
+      "641":["Iowa · Central IA","艾奥瓦州 · 中部"],
+      "646":["New York · Manhattan (NYC)","纽约州 · 纽约市曼哈顿"],
+      "650":["California · San Mateo / Palo Alto","加利福尼亚州 · 圣马特奥/帕洛阿尔托(硅谷)"],
+      "651":["Minnesota · St. Paul","明尼苏达州 · 圣保罗"],
+      "657":["California · Anaheim / Orange County","加利福尼亚州 · 阿纳海姆/橙县"],
+      "659":["Alabama · Birmingham","阿拉巴马州 · 伯明翰"],
+      "660":["Missouri · Northern MO","密苏里州 · 北部"],
+      "661":["California · Bakersfield","加利福尼亚州 · 贝克斯菲尔德"],
+      "662":["Mississippi · Northern MS","密西西比州 · 北部"],
+      "667":["Maryland · Baltimore","马里兰州 · 巴尔的摩"],
+      "669":["California · San Jose / Silicon Valley","加利福尼亚州 · 圣何塞/硅谷"],
+      "678":["Georgia · Atlanta","佐治亚州 · 亚特兰大"],
+      "680":["New York · Syracuse","纽约州 · 雪城"],
+      "681":["West Virginia · Statewide","西弗吉尼亚州 · 全州"],
+      "682":["Texas · Fort Worth","得克萨斯州 · 沃思堡"],
+      "689":["Florida · Orlando","佛罗里达州 · 奥兰多"],
+      "701":["North Dakota · Fargo / Statewide","北达科他州 · 法戈/全州"],
+      "702":["Nevada · Las Vegas","内华达州 · 拉斯维加斯"],
+      "703":["Virginia · Arlington / Alexandria","弗吉尼亚州 · 阿灵顿/亚历山德里亚"],
+      "704":["North Carolina · Charlotte","北卡罗来纳州 · 夏洛特"],
+      "706":["Georgia · Augusta / Athens","佐治亚州 · 奥古斯塔/雅典"],
+      "707":["California · Santa Rosa / Napa","加利福尼亚州 · 圣罗莎/纳帕"],
+      "708":["Illinois · South Chicago Suburbs","伊利诺伊州 · 芝加哥南郊"],
+      "712":["Iowa · Sioux City","艾奥瓦州 · 苏城"],
+      "713":["Texas · Houston","得克萨斯州 · 休斯敦"],
+      "714":["California · Anaheim / Orange County","加利福尼亚州 · 阿纳海姆/橙县"],
+      "715":["Wisconsin · Wausau / Northern WI","威斯康星州 · 沃索/北部"],
+      "716":["New York · Buffalo","纽约州 · 布法罗(水牛城)"],
+      "717":["Pennsylvania · Harrisburg / Lancaster","宾夕法尼亚州 · 哈里斯堡/兰开斯特"],
+      "718":["New York · NYC (Brooklyn / Queens / Bronx)","纽约州 · 纽约市(布鲁克林/皇后区/布朗克斯)"],
+      "719":["Colorado · Colorado Springs","科罗拉多州 · 科罗拉多斯普林斯"],
+      "720":["Colorado · Denver","科罗拉多州 · 丹佛"],
+      "724":["Pennsylvania · Pittsburgh Suburbs","宾夕法尼亚州 · 匹兹堡郊区"],
+      "725":["Nevada · Las Vegas","内华达州 · 拉斯维加斯"],
+      "726":["Texas · San Antonio","得克萨斯州 · 圣安东尼奥"],
+      "727":["Florida · St. Petersburg / Clearwater","佛罗里达州 · 圣彼得堡/克利尔沃特"],
+      "731":["Tennessee · Jackson / Western TN","田纳西州 · 杰克逊/西部"],
+      "732":["New Jersey · Edison / New Brunswick","新泽西州 · 爱迪生/新不伦瑞克"],
+      "734":["Michigan · Ann Arbor","密歇根州 · 安娜堡"],
+      "737":["Texas · Austin","得克萨斯州 · 奥斯汀"],
+      "740":["Ohio · Central / Southeast OH","俄亥俄州 · 东南/中部"],
+      "743":["North Carolina · Greensboro","北卡罗来纳州 · 格林斯伯勒"],
+      "747":["California · San Fernando Valley (LA)","加利福尼亚州 · 洛杉矶圣费尔南多谷"],
+      "754":["Florida · Fort Lauderdale","佛罗里达州 · 劳德代尔堡"],
+      "757":["Virginia · Virginia Beach / Norfolk","弗吉尼亚州 · 弗吉尼亚海滩/诺福克"],
+      "760":["California · Oceanside / Palm Springs","加利福尼亚州 · 欧申赛德/棕榈泉"],
+      "762":["Georgia · Augusta","佐治亚州 · 奥古斯塔"],
+      "763":["Minnesota · Northwest Minneapolis Suburbs","明尼苏达州 · 明尼阿波利斯西北郊"],
+      "765":["Indiana · Lafayette","印第安纳州 · 拉斐特"],
+      "769":["Mississippi · Jackson","密西西比州 · 杰克逊"],
+      "770":["Georgia · Metro Atlanta","佐治亚州 · 亚特兰大都会区"],
+      "772":["Florida · Port St. Lucie","佛罗里达州 · 圣露西港"],
+      "773":["Illinois · Chicago","伊利诺伊州 · 芝加哥"],
+      "774":["Massachusetts · Worcester","马萨诸塞州 · 伍斯特"],
+      "775":["Nevada · Reno / Carson City","内华达州 · 雷诺/卡森城"],
+      "779":["Illinois · Rockford","伊利诺伊州 · 罗克福德"],
+      "781":["Massachusetts · Boston Suburbs","马萨诸塞州 · 波士顿郊区"],
+      "785":["Kansas · Topeka / Lawrence","堪萨斯州 · 托皮卡/劳伦斯"],
+      "786":["Florida · Miami","佛罗里达州 · 迈阿密"],
+      "801":["Utah · Salt Lake City","犹他州 · 盐湖城"],
+      "802":["Vermont · Burlington / Statewide","佛蒙特州 · 伯灵顿/全州"],
+      "803":["South Carolina · Columbia","南卡罗来纳州 · 哥伦比亚"],
+      "804":["Virginia · Richmond","弗吉尼亚州 · 里士满"],
+      "805":["California · Santa Barbara / Ventura","加利福尼亚州 · 圣巴巴拉/文图拉"],
+      "806":["Texas · Lubbock / Amarillo","得克萨斯州 · 拉伯克/阿马里洛"],
+      "808":["Hawaii · Honolulu / Statewide","夏威夷州 · 檀香山/全州"],
+      "810":["Michigan · Flint","密歇根州 · 弗林特"],
+      "812":["Indiana · Bloomington / Evansville","印第安纳州 · 布卢明顿/埃文斯维尔"],
+      "813":["Florida · Tampa","佛罗里达州 · 坦帕"],
+      "814":["Pennsylvania · Erie / State College","宾夕法尼亚州 · 伊利/州学院"],
+      "815":["Illinois · Rockford","伊利诺伊州 · 罗克福德"],
+      "816":["Missouri · Kansas City","密苏里州 · 堪萨斯城"],
+      "817":["Texas · Fort Worth","得克萨斯州 · 沃思堡"],
+      "818":["California · Burbank / Glendale","加利福尼亚州 · 伯班克/格伦代尔"],
+      "820":["California · Ventura / Santa Barbara","加利福尼亚州 · 文图拉/圣巴巴拉"],
+      "828":["North Carolina · Asheville","北卡罗来纳州 · 阿什维尔"],
+      "830":["Texas · New Braunfels","得克萨斯州 · 新布朗费尔斯"],
+      "831":["California · Monterey / Santa Cruz","加利福尼亚州 · 蒙特雷/圣克鲁斯"],
+      "832":["Texas · Houston","得克萨斯州 · 休斯敦"],
+      "838":["New York · Albany","纽约州 · 奥尔巴尼"],
+      "839":["South Carolina · Columbia","南卡罗来纳州 · 哥伦比亚"],
+      "843":["South Carolina · Charleston / Myrtle Beach","南卡罗来纳州 · 查尔斯顿/默特尔比奇"],
+      "845":["New York · Poughkeepsie / Hudson Valley","纽约州 · 波基普西/哈德逊河谷"],
+      "847":["Illinois · North Chicago Suburbs","伊利诺伊州 · 芝加哥北郊"],
+      "848":["New Jersey · New Brunswick","新泽西州 · 新不伦瑞克"],
+      "850":["Florida · Tallahassee / Pensacola","佛罗里达州 · 塔拉哈西/彭萨科拉"],
+      "854":["South Carolina · Charleston","南卡罗来纳州 · 查尔斯顿"],
+      "856":["New Jersey · Camden / Cherry Hill","新泽西州 · 卡姆登/樱桃山"],
+      "857":["Massachusetts · Boston","马萨诸塞州 · 波士顿"],
+      "858":["California · North San Diego / La Jolla","加利福尼亚州 · 圣迭戈北部/拉霍亚"],
+      "859":["Kentucky · Lexington","肯塔基州 · 列克星敦"],
+      "860":["Connecticut · Hartford","康涅狄格州 · 哈特福德"],
+      "862":["New Jersey · Newark","新泽西州 · 纽瓦克"],
+      "863":["Florida · Lakeland","佛罗里达州 · 莱克兰"],
+      "864":["South Carolina · Greenville","南卡罗来纳州 · 格林维尔"],
+      "865":["Tennessee · Knoxville","田纳西州 · 诺克斯维尔"],
+      "870":["Arkansas · Jonesboro / Southern AR","阿肯色州 · 琼斯伯勒/南部"],
+      "872":["Illinois · Chicago","伊利诺伊州 · 芝加哥"],
+      "878":["Pennsylvania · Pittsburgh","宾夕法尼亚州 · 匹兹堡"],
+      "901":["Tennessee · Memphis","田纳西州 · 孟菲斯"],
+      "903":["Texas · Tyler / Northeast TX","得克萨斯州 · 泰勒/东北部"],
+      "904":["Florida · Jacksonville","佛罗里达州 · 杰克逊维尔"],
+      "906":["Michigan · Upper Peninsula","密歇根州 · 上半岛"],
+      "907":["Alaska · Anchorage / Statewide","阿拉斯加州 · 安克雷奇/全州"],
+      "908":["New Jersey · Elizabeth / Somerville","新泽西州 · 伊丽莎白/萨默维尔"],
+      "909":["California · San Bernardino / Ontario","加利福尼亚州 · 圣贝纳迪诺/安大略"],
+      "910":["North Carolina · Fayetteville / Wilmington","北卡罗来纳州 · 费耶特维尔/威尔明顿"],
+      "912":["Georgia · Savannah","佐治亚州 · 萨凡纳"],
+      "913":["Kansas · Kansas City / Overland Park","堪萨斯州 · 堪萨斯城/欧弗兰帕克"],
+      "914":["New York · Yonkers / Westchester County","纽约州 · 扬克斯/威彻斯特县"],
+      "915":["Texas · El Paso","得克萨斯州 · 埃尔帕索"],
+      "916":["California · Sacramento","加利福尼亚州 · 萨克拉门托"],
+      "917":["New York · New York City (All Boroughs)","纽约州 · 纽约市全区"],
+      "918":["Oklahoma · Tulsa","俄克拉荷马州 · 塔尔萨"],
+      "919":["North Carolina · Raleigh / Durham","北卡罗来纳州 · 罗利/达勒姆"],
+      "920":["Wisconsin · Green Bay / Appleton","威斯康星州 · 绿湾/阿普尔顿"],
+      "925":["California · Concord / Walnut Creek","加利福尼亚州 · 康科德/核桃溪"],
+      "928":["Arizona · Flagstaff / Yuma","亚利桑那州 · 弗拉格斯塔夫/尤马"],
+      "929":["New York · NYC (Brooklyn / Queens / Bronx)","纽约州 · 纽约市(布鲁克林/皇后区/布朗克斯)"],
+      "930":["Indiana · Southern IN","印第安纳州 · 南部"],
+      "931":["Tennessee · Clarksville","田纳西州 · 克拉克斯维尔"],
+      "934":["New York · Suffolk County (Long Island)","纽约州 · 长岛萨福克县"],
+      "936":["Texas · Conroe / Huntsville","得克萨斯州 · 康罗/亨茨维尔"],
+      "937":["Ohio · Dayton","俄亥俄州 · 代顿"],
+      "938":["Alabama · Huntsville","阿拉巴马州 · 亨茨维尔"],
+      "940":["Texas · Denton / Wichita Falls","得克萨斯州 · 登顿/威奇托福尔斯"],
+      "941":["Florida · Sarasota / Bradenton","佛罗里达州 · 萨拉索塔/布雷登顿"],
+      "945":["Texas · Dallas","得克萨斯州 · 达拉斯"],
+      "947":["Michigan · North Detroit Suburbs","密歇根州 · 底特律北郊"],
+      "949":["California · Irvine / Newport Beach","加利福尼亚州 · 尔湾/纽波特比奇(橙县)"],
+      "951":["California · Riverside / Corona","加利福尼亚州 · 里弗赛德/科罗纳"],
+      "952":["Minnesota · Bloomington / SW Twin Cities","明尼苏达州 · 布卢明顿/双城西南郊"],
+      "954":["Florida · Fort Lauderdale","佛罗里达州 · 劳德代尔堡"],
+      "956":["Texas · Brownsville / McAllen","得克萨斯州 · 布朗斯维尔/麦卡伦"],
+      "959":["Connecticut · Hartford","康涅狄格州 · 哈特福德"],
+      "970":["Colorado · Fort Collins / Aspen","科罗拉多州 · 柯林斯堡/阿斯彭"],
+      "971":["Oregon · Portland","俄勒冈州 · 波特兰"],
+      "972":["Texas · Dallas","得克萨斯州 · 达拉斯"],
+      "973":["New Jersey · Newark / Paterson","新泽西州 · 纽瓦克/帕特森"],
+      "978":["Massachusetts · Lowell / Salem","马萨诸塞州 · 洛厄尔/塞勒姆"],
+      "979":["Texas · College Station / Bryan","得克萨斯州 · 大学城/布莱恩"],
+      "980":["North Carolina · Charlotte","北卡罗来纳州 · 夏洛特"],
+      "984":["North Carolina · Raleigh","北卡罗来纳州 · 罗利"],
+      "985":["Louisiana · Houma / Northshore","路易斯安那州 · 霍马/新奥尔良北岸"],
+      "986":["Idaho · Statewide","爱达荷州 · 全州"],
+      "989":["Michigan · Saginaw / Midland","密歇根州 · 萨吉诺/米德兰"]
+    };
+
+    // CANADA (NANP +1) — English / Français (Native) + 中文
+    const CA_AREA_CODES = {
+      "204":["Manitoba · Winnipeg","曼尼托巴省 · 温尼伯"],
+      "226":["Ontario · London / Kitchener / Windsor","安大略省 · 伦敦/基奇纳/温莎"],
+      "236":["British Columbia · Vancouver / Victoria","不列颠哥伦比亚省 · 温哥华/维多利亚"],
+      "249":["Ontario · Sudbury / Barrie","安大略省 · 萨德伯里/巴里"],
+      "250":["British Columbia · Victoria / Kelowna","不列颠哥伦比亚省 · 维多利亚/基洛纳"],
+      "263":["Québec · Montréal","魁北克省 · 蒙特利尔"],
+      "289":["Ontario · Hamilton / Mississauga","安大略省 · 汉密尔顿/密西沙加"],
+      "306":["Saskatchewan · Regina / Saskatoon","萨斯喀彻温省 · 里贾纳/萨斯卡通"],
+      "343":["Ontario · Ottawa / Kingston","安大略省 · 渥太华/金斯顿"],
+      "354":["Québec · Couronne de Montréal","魁北克省 · 蒙特利尔郊区"],
+      "365":["Ontario · Hamilton / GTA","安大略省 · 汉密尔顿/大多伦多"],
+      "367":["Québec · Ville de Québec","魁北克省 · 魁北克城"],
+      "368":["Alberta · Calgary / Edmonton","艾伯塔省 · 卡尔加里/埃德蒙顿"],
+      "382":["Ontario · London / Waterloo","安大略省 · 伦敦/滑铁卢"],
+      "403":["Alberta · Calgary / Lethbridge","艾伯塔省 · 卡尔加里/莱斯布里奇"],
+      "416":["Ontario · Toronto","安大略省 · 多伦多市区"],
+      "418":["Québec · Ville de Québec","魁北克省 · 魁北克城"],
+      "428":["New Brunswick · Moncton / Fredericton","新不伦瑞克省 · 蒙克顿/弗雷德里克顿"],
+      "431":["Manitoba · Winnipeg","曼尼托巴省 · 温尼伯"],
+      "437":["Ontario · Toronto","安大略省 · 多伦多"],
+      "438":["Québec · Montréal","魁北克省 · 蒙特利尔"],
+      "450":["Québec · Laval / Rive-Sud","魁北克省 · 拉瓦尔/蒙特利尔郊区"],
+      "468":["Québec · Sherbrooke","魁北克省 · 舍布鲁克"],
+      "474":["Saskatchewan · Province-wide","萨斯喀彻温省 · 全省"],
+      "506":["New Brunswick · Moncton / Saint John","新不伦瑞克省 · 蒙克顿/圣约翰"],
+      "514":["Québec · Montréal","魁北克省 · 蒙特利尔市区"],
+      "519":["Ontario · London / Waterloo / Windsor","安大略省 · 伦敦/滑铁卢/温莎"],
+      "548":["Ontario · London / Kitchener","安大略省 · 伦敦/基奇纳"],
+      "579":["Québec · Couronne de Montréal","魁北克省 · 蒙特利尔郊区"],
+      "581":["Québec · Ville de Québec","魁北克省 · 魁北克城"],
+      "584":["Manitoba · Province-wide","曼尼托巴省 · 全省"],
+      "587":["Alberta · Calgary / Edmonton","艾伯塔省 · 卡尔加里/埃德蒙顿"],
+      "604":["British Columbia · Metro Vancouver","不列颠哥伦比亚省 · 温哥华大都会"],
+      "613":["Ontario · Ottawa / Kingston","安大略省 · 渥太华/金斯顿"],
+      "639":["Saskatchewan · Regina / Saskatoon","萨斯喀彻温省 · 里贾纳/萨斯卡通"],
+      "647":["Ontario · Toronto","安大略省 · 多伦多"],
+      "672":["British Columbia · Vancouver / Province-wide","不列颠哥伦比亚省 · 温哥华/全省"],
+      "683":["Ontario · Sudbury","安大略省 · 萨德伯里"],
+      "705":["Ontario · Barrie / Sudbury","安大略省 · 巴里/萨德伯里"],
+      "709":["Newfoundland and Labrador · St. John's","纽芬兰与拉布拉多省 · 圣约翰斯"],
+      "742":["Ontario · Hamilton / Niagara","安大略省 · 汉密尔顿/尼亚加拉"],
+      "753":["Ontario · Ottawa","安大略省 · 渥太华"],
+      "778":["British Columbia · Vancouver / Victoria","不列颠哥伦比亚省 · 温哥华/维多利亚"],
+      "780":["Alberta · Edmonton","艾伯塔省 · 埃德蒙顿"],
+      "782":["Nova Scotia / PEI · Halifax","新斯科舍省/爱德华王子岛 · 哈利法克斯"],
+      "807":["Ontario · Thunder Bay / Northwestern ON","安大略省 · 桑德贝/西北部"],
+      "819":["Québec · Gatineau / Sherbrooke","魁北克省 · 加蒂诺/舍布鲁克"],
+      "825":["Alberta · Calgary / Edmonton","艾伯塔省 · 卡尔加里/埃德蒙顿"],
+      "867":["Yukon / NWT / Nunavut · Whitehorse / Yellowknife","育空/西北地区/努纳武特 · 白马市/黄刀镇"],
+      "873":["Québec · Gatineau / Ouest du Québec","魁北克省 · 加蒂诺/西部"],
+      "879":["Newfoundland and Labrador · Province-wide","纽芬兰与拉布拉多省 · 全省"],
+      "902":["Nova Scotia / PEI · Halifax / Charlottetown","新斯科舍省/爱德华王子岛 · 哈利法克斯/夏洛特敦"],
+      "905":["Ontario · Mississauga / Markham / Hamilton","安大略省 · 密西沙加/万锦/汉密尔顿"],
+      "942":["Ontario · Toronto","安大略省 · 多伦多"]
+    };
+
+    // BRAZIL (+55) — Português (Native) + 中文 (Complete 67 DDD Codes)
+    const BR_AREA_CODES = {
+      "11":["São Paulo · Região Metropolitana de São Paulo","圣保罗州 · 圣保罗大都会区"],
+      "12":["São Paulo · São José dos Campos / Vale do Paraíba","圣保罗州 · 圣若泽杜斯坎普斯/帕拉伊巴河谷"],
+      "13":["São Paulo · Santos / Baixada Santista","圣保罗州 · 桑托斯/南海岸"],
+      "14":["São Paulo · Bauru / Marília","圣保罗州 · 包鲁/马里利亚"],
+      "15":["São Paulo · Sorocaba","圣保罗州 · 索罗卡巴"],
+      "16":["São Paulo · Ribeirão Preto / Franca","圣保罗州 · 里贝朗普雷图/弗兰卡"],
+      "17":["São Paulo · São José do Rio Preto","圣保罗州 · 圣若泽杜里奥普雷图"],
+      "18":["São Paulo · Presidente Prudente","圣保罗州 · 普鲁登特总统城"],
+      "19":["São Paulo · Campinas / Piracicaba","圣保罗州 · 坎皮纳斯/皮拉西卡巴"],
+      "21":["Rio de Janeiro · Grande Rio de Janeiro","里约热内卢州 · 里约热内卢大都会"],
+      "22":["Rio de Janeiro · Campos dos Goytacazes / Cabo Frio","里约热内卢州 · 坎普斯/卡波弗里奥"],
+      "24":["Rio de Janeiro · Petrópolis / Volta Redonda","里约热内卢州 · 彼得罗波利斯/沃尔塔雷东达"],
+      "27":["Espírito Santo · Vitória","圣埃斯皮里图州 · 维多利亚"],
+      "28":["Espírito Santo · Cachoeiro de Itapemirim","圣埃斯皮里图州 · 卡舒埃鲁迪伊塔佩米林"],
+      "31":["Minas Gerais · Belo Horizonte","米纳斯吉拉斯州 · 贝洛奥里藏特"],
+      "32":["Minas Gerais · Juiz de Fora","米纳斯吉拉斯州 · 茹伊斯迪福拉"],
+      "33":["Minas Gerais · Governador Valadares","米纳斯吉拉斯州 · 瓦拉达里斯州长市"],
+      "34":["Minas Gerais · Uberlândia","米纳斯吉拉斯州 · 乌贝兰迪亚"],
+      "35":["Minas Gerais · Poços de Caldas","米纳斯吉拉斯州 · 波苏斯迪卡尔达斯"],
+      "37":["Minas Gerais · Divinópolis","米纳斯吉拉斯州 · 迪维诺波利斯"],
+      "38":["Minas Gerais · Montes Claros","米纳斯吉拉斯州 · 蒙蒂斯克拉鲁斯"],
+      "41":["Paraná · Curitiba","巴拉那州 · 库里蒂巴大都会"],
+      "42":["Paraná · Ponta Grossa","巴拉那州 · 蓬塔格罗萨"],
+      "43":["Paraná · Londrina","巴拉那州 · 隆德里纳"],
+      "44":["Paraná · Maringá","巴拉那州 · 马林加"],
+      "45":["Paraná · Foz do Iguaçu / Cascavel","巴拉那州 · 伊瓜苏/卡斯卡韦尔"],
+      "46":["Paraná · Francisco Beltrão","巴拉那州 · 弗朗西斯科贝尔特兰"],
+      "47":["Santa Catarina · Joinville / Blumenau","圣卡塔琳娜州 · 若因维利/布卢梅瑙"],
+      "48":["Santa Catarina · Florianópolis","圣卡塔琳娜州 · 弗洛里亚诺波利斯"],
+      "49":["Santa Catarina · Chapecó / Lages","圣卡塔琳娜州 · 沙佩科/拉热斯"],
+      "51":["Rio Grande do Sul · Porto Alegre","南里奥格兰德州 · 阿雷格里港"],
+      "53":["Rio Grande do Sul · Pelotas / Rio Grande","南里奥格兰德州 · 佩洛塔斯/里奥格兰德"],
+      "54":["Rio Grande do Sul · Caxias do Sul","南里奥格兰德州 · 南卡希亚斯"],
+      "55":["Rio Grande do Sul · Santa Maria","南里奥格兰德州 · 圣玛丽亚"],
+      "61":["Distrito Federal · Brasília","联邦区 · 巴西利亚大都会"],
+      "62":["Goiás · Goiânia / Anápolis","戈亚斯州 · 戈亚尼亚/阿纳波利斯"],
+      "63":["Tocantins · Palmas","托坎廷斯州 · 帕尔马斯"],
+      "64":["Goiás · Rio Verde","戈亚斯州 · 里奥韦尔迪"],
+      "65":["Mato Grosso · Cuiabá","马托格罗索州 · 库亚巴"],
+      "66":["Mato Grosso · Rondonópolis / Sinop","马托格罗索州 · 龙多诺波利斯/锡诺普"],
+      "67":["Mato Grosso do Sul · Campo Grande","南马托格罗索州 · 大坎普"],
+      "68":["Acre · Rio Branco","阿克里州 · 里奥布兰科"],
+      "69":["Rondônia · Porto Velho","朗多尼亚州 · 韦柳港"],
+      "71":["Bahia · Salvador","巴伊亚州 · 萨尔瓦多大都会"],
+      "73":["Bahia · Ilhéus / Porto Seguro","巴伊亚州 · 伊列乌斯/塞古罗港"],
+      "74":["Bahia · Juazeiro","巴伊亚州 · 茹阿泽鲁"],
+      "75":["Bahia · Feira de Santana","巴伊亚州 · 费拉迪圣安娜"],
+      "77":["Bahia · Vitória da Conquista","巴伊亚州 · 维多利亚达孔基斯塔"],
+      "79":["Sergipe · Aracaju","塞尔希培州 · 阿拉卡茹"],
+      "81":["Pernambuco · Recife","伯南布哥州 · 累西腓大都会"],
+      "82":["Alagoas · Maceió","阿拉戈斯州 · 马塞约"],
+      "83":["Paraíba · João Pessoa","帕拉伊巴州 · 若昂佩索阿"],
+      "84":["Rio Grande do Norte · Natal","北里奥格兰德州 · 纳塔尔"],
+      "85":["Ceará · Fortaleza","塞阿拉州 · 福塔莱萨大都会"],
+      "86":["Piauí · Teresina","皮奥伊州 · 特雷西纳"],
+      "87":["Pernambuco · Petrolina","伯南布哥州 · 彼得罗利纳"],
+      "88":["Ceará · Juazeiro do Norte","塞阿拉州 · 北茹阿泽鲁"],
+      "89":["Piauí · Picos","皮奥伊州 · 皮库斯"],
+      "91":["Pará · Belém","帕拉州 · 贝伦大都会"],
+      "92":["Amazonas · Manaus","亚马孙州 · 马瑙斯大都会"],
+      "93":["Pará · Santarém","帕拉州 · 圣塔伦"],
+      "94":["Pará · Marabá","帕拉州 · 马拉巴"],
+      "95":["Roraima · Boa Vista","罗赖马州 · 博阿维斯塔"],
+      "96":["Amapá · Macapá","阿马帕州 · 马卡帕"],
+      "97":["Amazonas · Interior do Amazonas","亚马孙州 · 西部/内陆"],
+      "98":["Maranhão · São Luís","马拉尼昂州 · 圣路易斯"],
+      "99":["Maranhão · Imperatriz","马拉尼昂州 · 因佩拉特里斯"]
+    };
+
+    // MEXICO (+52) — Español (Native) + 中文
+    const MX_AREA_CODES = {
+      "55":["Ciudad de México · Zona Metropolitana (CDMX)","墨西哥城 · 首都都会区"],
+      "56":["Ciudad de México · Zona Metropolitana (CDMX)","墨西哥城 · 首都都会区"],
+      "33":["Jalisco · Guadalajara","哈利斯科州 · 瓜达拉哈拉"],
+      "81":["Nuevo León · Monterrey","新莱昂州 · 蒙特雷"],
+      "221":["Puebla · Puebla","普埃布拉州 · 普埃布拉"],
+      "222":["Puebla · Puebla","普埃布拉州 · 普埃布拉"],
+      "228":["Veracruz · Xalapa","韦拉克鲁斯州 · 哈拉帕"],
+      "229":["Veracruz · Veracruz","韦拉克鲁斯州 · 韦拉克鲁斯港"],
+      "238":["Puebla · Tehuacán","普埃布拉州 · 特瓦坎"],
+      "246":["Tlaxcala · Tlaxcala","特拉斯卡拉州 · 特拉斯卡拉"],
+      "271":["Veracruz · Córdoba","韦拉克鲁斯州 · 科尔多瓦"],
+      "272":["Veracruz · Orizaba","韦拉克鲁斯州 · 奥里萨巴"],
+      "311":["Nayarit · Tepic","纳亚里特州 · 特皮克"],
+      "312":["Colima · Colima","科利马州 · 科利马"],
+      "314":["Colima · Manzanillo","科利马州 · 曼萨尼约港"],
+      "322":["Jalisco · Puerto Vallarta","哈利斯科州 · 巴亚尔塔港"],
+      "341":["Jalisco · Ciudad Guzmán","哈利斯科州 · 古斯曼城"],
+      "351":["Michoacán · Zamora","米却肯州 · 萨莫拉"],
+      "352":["Michoacán · La Piedad","米却肯州 · 拉彼达"],
+      "378":["Jalisco · Tepatitlán","哈利斯科州 · 特帕蒂特兰"],
+      "392":["Jalisco · Ocotlán","哈利斯科州 · 奥科特兰"],
+      "415":["Guanajuato · San Miguel de Allende","瓜纳华托州 · 圣米格尔-德阿连德"],
+      "427":["Querétaro · San Juan del Río","克雷塔罗州 · 圣胡安德尔里奥"],
+      "442":["Querétaro · Santiago de Querétaro","克雷塔罗州 · 克雷塔罗"],
+      "443":["Michoacán · Morelia","米却肯州 · 莫雷利亚"],
+      "444":["San Luis Potosí · San Luis Potosí","圣路易斯波托西州 · 圣路易斯波托西"],
+      "449":["Aguascalientes · Aguascalientes","阿瓜斯卡连特斯州 · 阿瓜斯卡连特斯"],
+      "452":["Michoacán · Uruapan","米却肯州 · 乌鲁阿潘"],
+      "461":["Guanajuato · Celaya","瓜纳华托州 · 塞拉亚"],
+      "462":["Guanajuato · Irapuato","瓜纳华托州 · 伊拉普阿托"],
+      "464":["Guanajuato · Salamanca","瓜纳华托州 · 萨拉曼卡"],
+      "473":["Guanajuato · Guanajuato","瓜纳华托州 · 瓜纳华托"],
+      "477":["Guanajuato · León","瓜纳华托州 · 莱昂"],
+      "481":["San Luis Potosí · Ciudad Valles","圣路易斯波托西州 · 巴耶斯城"],
+      "492":["Zacatecas · Zacatecas","萨卡特卡斯州 · 萨卡特卡斯"],
+      "493":["Zacatecas · Fresnillo","萨卡特卡斯州 · 弗雷斯尼约"],
+      "595":["Estado de México · Texcoco","墨西哥州 · 特斯科科"],
+      "612":["Baja California Sur · La Paz","南下加利福尼亚州 · 拉巴斯"],
+      "614":["Chihuahua · Chihuahua","奇瓦瓦州 · 奇瓦瓦市"],
+      "618":["Durango · Victoria de Durango","杜兰戈州 · 杜兰戈"],
+      "622":["Sonora · Guaymas","索诺拉州 · 瓜伊马斯"],
+      "624":["Baja California Sur · Los Cabos","南下加利福尼亚州 · 洛斯卡沃斯"],
+      "631":["Sonora · Nogales","索诺拉州 · 诺加莱斯"],
+      "639":["Chihuahua · Delicias","奇瓦瓦州 · 德利西亚斯"],
+      "644":["Sonora · Ciudad Obregón","索诺拉州 · 奥夫雷贡城"],
+      "646":["Baja California · Ensenada","下加利福尼亚州 · 恩塞纳达"],
+      "653":["Sonora · San Luis Río Colorado","索诺拉州 · 圣路易斯里奥科罗拉多"],
+      "656":["Chihuahua · Ciudad Juárez","奇瓦瓦州 · 华雷斯城"],
+      "657":["Chihuahua · Ciudad Juárez","奇瓦瓦州 · 华雷斯城"],
+      "662":["Sonora · Hermosillo","索诺拉州 · 埃莫西约"],
+      "663":["Baja California · Tijuana","下加利福尼亚州 · 蒂华纳"],
+      "664":["Baja California · Tijuana","下加利福尼亚州 · 蒂华纳"],
+      "667":["Sinaloa · Culiacán","锡那罗亚州 · 库利亚坎"],
+      "668":["Sinaloa · Los Mochis","锡那罗亚州 · 洛斯莫奇斯"],
+      "669":["Sinaloa · Mazatlán","锡那罗亚州 · 马萨特兰"],
+      "686":["Baja California · Mexicali","下加利福尼亚州 · 墨西卡利"],
+      "722":["Estado de México · Toluca","墨西哥州 · 托卢卡"],
+      "729":["Estado de México · Toluca","墨西哥州 · 托卢卡"],
+      "733":["Guerrero · Iguala","格雷罗州 · 伊瓜拉"],
+      "735":["Morelos · Cuautla","莫雷洛斯州 · 库奥特拉"],
+      "744":["Guerrero · Acapulco","格雷罗州 · 阿卡普尔科"],
+      "747":["Guerrero · Chilpancingo","格雷罗州 · 奇尔潘辛戈"],
+      "753":["Michoacán · Lázaro Cárdenas","米却肯州 · 拉萨罗卡德纳斯港"],
+      "755":["Guerrero · Ixtapa / Zihuatanejo","格雷罗州 · 伊斯塔帕/锡瓦塔内霍"],
+      "771":["Hidalgo · Pachuca","伊达尔戈州 · 帕丘卡"],
+      "775":["Hidalgo · Tulancingo","伊达尔戈州 · 图兰辛戈"],
+      "777":["Morelos · Cuernavaca","莫雷洛斯州 · 库埃纳瓦卡"],
+      "782":["Veracruz · Poza Rica","韦拉克鲁斯州 · 波萨里卡"],
+      "783":["Veracruz · Tuxpan","韦拉克鲁斯州 · 图斯潘"],
+      "833":["Tamaulipas · Tampico","塔毛利帕斯州 · 坦皮科"],
+      "834":["Tamaulipas · Ciudad Victoria","塔毛利帕斯州 · 维多利亚城"],
+      "844":["Coahuila · Saltillo","科阿韦拉州 · 萨尔蒂约"],
+      "866":["Coahuila · Monclova","科阿韦拉州 · 蒙克洛瓦"],
+      "867":["Tamaulipas · Nuevo Laredo","塔毛利帕斯州 · 新拉雷多"],
+      "868":["Tamaulipas · Matamoros","塔毛利帕斯州 · 马塔莫罗斯"],
+      "871":["Coahuila / Durango · Torreón","科阿韦拉州/杜兰戈州 · 托雷翁"],
+      "878":["Coahuila · Piedras Negras","科阿韦拉州 · 彼德拉斯内格拉斯"],
+      "899":["Tamaulipas · Reynosa","塔毛利帕斯州 · 雷诺萨"],
+      "921":["Veracruz · Coatzacoalcos","韦拉克鲁斯州 · 夸察夸尔科斯"],
+      "922":["Veracruz · Minatitlán","韦拉克鲁斯州 · 米纳蒂特兰"],
+      "938":["Campeche · Ciudad del Carmen","坎佩切州 · 卡门城"],
+      "951":["Oaxaca · Oaxaca de Juárez","瓦哈卡州 · 瓦哈卡市"],
+      "961":["Chiapas · Tuxtla Gutiérrez","恰帕斯州 · 图斯特拉-古铁雷斯"],
+      "962":["Chiapas · Tapachula","恰帕斯州 · 塔帕丘拉"],
+      "967":["Chiapas · San Cristóbal de las Casas","恰帕斯州 · 圣克里斯托瓦尔"],
+      "981":["Campeche · San Francisco de Campeche","坎佩切州 · 坎佩切"],
+      "983":["Quintana Roo · Chetumal","金塔纳罗奥州 · 切图马尔"],
+      "984":["Quintana Roo · Playa del Carmen / Tulum","金塔纳罗奥州 · 普拉亚德尔卡门/图卢姆"],
+      "990":["Yucatán · Mérida","尤卡坦州 · 梅里达"],
+      "993":["Tabasco · Villahermosa","塔巴斯科州 · 比利亚埃尔莫萨"],
+      "998":["Quintana Roo · Cancún","金塔纳罗奥州 · 坎昆"],
+      "999":["Yucatán · Mérida","尤卡坦州 · 梅里达"]
+    };
+
+    // CHINA (+86) — 中文(原语言) + 英文参考
+    const CN_AREA_CODES = {
+      "10":["北京市","Beijing"],
+      "20":["广东省 · 广州市","Guangdong · Guangzhou"],
+      "21":["上海市","Shanghai"],
+      "22":["天津市","Tianjin"],
+      "23":["重庆市","Chongqing"],
+      "24":["辽宁省 · 沈阳市","Liaoning · Shenyang"],
+      "25":["江苏省 · 南京市","Jiangsu · Nanjing"],
+      "27":["湖北省 · 武汉市","Hubei · Wuhan"],
+      "28":["四川省 · 成都市","Sichuan · Chengdu"],
+      "29":["陕西省 · 西安市","Shaanxi · Xi'an"],
+      "311":["河北省 · 石家庄市","Hebei · Shijiazhuang"],
+      "351":["山西省 · 太原市","Shanxi · Taiyuan"],
+      "371":["河南省 · 郑州市","Henan · Zhengzhou"],
+      "411":["辽宁省 · 大连市","Liaoning · Dalian"],
+      "431":["吉林省 · 长春市","Jilin · Changchun"],
+      "451":["黑龙江省 · 哈尔滨市","Heilongjiang · Harbin"],
+      "471":["内蒙古自治区 · 呼和浩特市","Inner Mongolia · Hohhot"],
+      "510":["江苏省 · 无锡市","Jiangsu · Wuxi"],
+      "512":["江苏省 · 苏州市","Jiangsu · Suzhou"],
+      "513":["江苏省 · 南通市","Jiangsu · Nantong"],
+      "519":["江苏省 · 常州市","Jiangsu · Changzhou"],
+      "531":["山东省 · 济南市","Shandong · Jinan"],
+      "532":["山东省 · 青岛市","Shandong · Qingdao"],
+      "535":["山东省 · 烟台市","Shandong · Yantai"],
+      "551":["安徽省 · 合肥市","Anhui · Hefei"],
+      "571":["浙江省 · 杭州市","Zhejiang · Hangzhou"],
+      "574":["浙江省 · 宁波市","Zhejiang · Ningbo"],
+      "577":["浙江省 · 温州市","Zhejiang · Wenzhou"],
+      "579":["浙江省 · 金华/义乌","Zhejiang · Jinhua / Yiwu"],
+      "591":["福建省 · 福州市","Fujian · Fuzhou"],
+      "592":["福建省 · 厦门市","Fujian · Xiamen"],
+      "595":["福建省 · 泉州市","Fujian · Quanzhou"],
+      "731":["湖南省 · 长沙市","Hunan · Changsha"],
+      "755":["广东省 · 深圳市","Guangdong · Shenzhen"],
+      "756":["广东省 · 珠海市","Guangdong · Zhuhai"],
+      "757":["广东省 · 佛山市","Guangdong · Foshan"],
+      "760":["广东省 · 中山市","Guangdong · Zhongshan"],
+      "769":["广东省 · 东莞市","Guangdong · Dongguan"],
+      "771":["广西壮族自治区 · 南宁市","Guangxi · Nanning"],
+      "791":["江西省 · 南昌市","Jiangxi · Nanchang"],
+      "851":["贵州省 · 贵阳市","Guizhou · Guiyang"],
+      "871":["云南省 · 昆明市","Yunnan · Kunming"],
+      "891":["西藏自治区 · 拉萨市","Tibet · Lhasa"],
+      "898":["海南省 · 海口/三亚","Hainan · Haikou / Sanya"],
+      "931":["甘肃省 · 兰州市","Gansu · Lanzhou"],
+      "951":["宁夏回族自治区 · 银川市","Ningxia · Yinchuan"],
+      "971":["青海省 · 西宁市","Qinghai · Xining"],
+      "991":["新疆维吾尔自治区 · 乌鲁木齐市","Xinjiang · Ürümqi"]
+    };
+
+    // GERMANY (+49) — Deutsch (Native) + 中文
+    const DE_AREA_CODES = {
+      "30":["Berlin","柏林"],
+      "40":["Hamburg","汉堡"],
+      "69":["Hessen · Frankfurt am Main","黑森州 · 法兰克福"],
+      "89":["Bayern · München","巴伐利亚州 · 慕尼黑"],
+      "201":["Nordrhein-Westfalen · Essen","北莱茵-威斯特法伦州 · 埃森"],
+      "203":["Nordrhein-Westfalen · Duisburg","北莱茵-威斯特法伦州 · 杜伊斯堡"],
+      "209":["Nordrhein-Westfalen · Gelsenkirchen","北莱茵-威斯特法伦州 · 盖尔森基兴"],
+      "211":["Nordrhein-Westfalen · Düsseldorf","北莱茵-威斯特法伦州 · 杜塞尔多夫"],
+      "221":["Nordrhein-Westfalen · Köln","北莱茵-威斯特法伦州 · 科隆"],
+      "228":["Nordrhein-Westfalen · Bonn","北莱茵-威斯特法伦州 · 波恩"],
+      "231":["Nordrhein-Westfalen · Dortmund","北莱茵-威斯特法伦州 · 多特蒙德"],
+      "234":["Nordrhein-Westfalen · Bochum","北莱茵-威斯特法伦州 · 波鸿"],
+      "241":["Nordrhein-Westfalen · Aachen","北莱茵-威斯特法伦州 · 亚琛"],
+      "251":["Nordrhein-Westfalen · Münster","北莱茵-威斯特法伦州 · 明斯特"],
+      "341":["Sachsen · Leipzig","萨克森州 · 莱比锡"],
+      "351":["Sachsen · Dresden","萨克森州 · 德累斯顿"],
+      "361":["Thüringen · Erfurt","图林根州 · 埃尔福特"],
+      "381":["Mecklenburg-Vorpommern · Rostock","梅克伦堡-前波美拉尼亚州 · 罗斯托克"],
+      "391":["Sachsen-Anhalt · Magdeburg","萨克森-安哈尔特州 · 马格德堡"],
+      "421":["Bremen","不来梅"],
+      "431":["Schleswig-Holstein · Kiel","石勒苏益格-荷尔斯泰因州 · 基尔"],
+      "451":["Schleswig-Holstein · Lübeck","石勒苏益格-荷尔斯泰因州 · 吕贝克"],
+      "511":["Niedersachsen · Hannover","下萨克森州 · 汉诺威"],
+      "521":["Nordrhein-Westfalen · Bielefeld","北莱茵-威斯特法伦州 · 比勒费尔德"],
+      "531":["Niedersachsen · Braunschweig","下萨克森州 · 不伦瑞克"],
+      "611":["Hessen · Wiesbaden","黑森州 · 威斯巴登"],
+      "621":["Baden-Württemberg · Mannheim","巴登-符腾堡州 · 曼海姆"],
+      "681":["Saarland · Saarbrücken","萨尔州 · 萨尔布吕肯"],
+      "711":["Baden-Württemberg · Stuttgart","巴登-符腾堡州 · 斯图加特"],
+      "721":["Baden-Württemberg · Karlsruhe","巴登-符腾堡州 · 卡尔斯鲁厄"],
+      "761":["Baden-Württemberg · Freiburg im Breisgau","巴登-符腾堡州 · 弗赖堡"],
+      "821":["Bayern · Augsburg","巴伐利亚州 · 奥格斯堡"],
+      "911":["Bayern · Nürnberg","巴伐利亚州 · 纽伦堡"],
+      "931":["Bayern · Würzburg","巴伐利亚州 · 维尔茨堡"],
+      "941":["Bayern · Regensburg","巴伐利亚州 · 雷根斯堡"]
+    };
+
+    // JAPAN (+81) — 日本語 (Native) + 中文
+    const JP_AREA_CODES = {
+      "3":["東京都 · 東京23区","东京都 · 东京23区"],
+      "6":["大阪府 · 大阪市","大阪府 · 大阪市"],
+      "11":["北海道 · 札幌市","北海道 · 札幌市"],
+      "22":["宮城県 · 仙台市","宫城县 · 仙台市"],
+      "25":["新潟県 · 新潟市","新潟县 · 新潟市"],
+      "26":["長野県 · 長野市","长野县 · 长野市"],
+      "27":["群馬県 · 前橋市","群马县 · 前桥市"],
+      "28":["栃木県 · 宇都宮市","栃木县 · 宇都宫市"],
+      "29":["茨城県 · 水戸市","茨城县 · 水户市"],
+      "42":["東京都 · 多摩地域","东京都 · 多摩地区"],
+      "43":["千葉県 · 千葉市","千叶县 · 千叶市"],
+      "44":["神奈川県 · 川崎市","神奈川县 · 川崎市"],
+      "45":["神奈川県 · 横浜市","神奈川县 · 横滨市"],
+      "48":["埼玉県 · さいたま市","埼玉县 · 埼玉市"],
+      "49":["埼玉県 · 川越市","埼玉县 · 川越市"],
+      "52":["愛知県 · 名古屋市","爱知县 · 名古屋市"],
+      "53":["静岡県 · 浜松市","静冈县 · 滨松市"],
+      "54":["静岡県 · 静岡市","静冈县 · 静冈市"],
+      "55":["山梨県 / 静岡県","山梨县/静冈县"],
+      "58":["岐阜県 · 岐阜市","岐阜县 · 岐阜市"],
+      "59":["三重県 · 津市","三重县 · 津市"],
+      "72":["大阪府 · 堺市 / 東大阪市","大阪府 · 堺市/东大阪"],
+      "75":["京都府 · 京都市","京都府 · 京都市"],
+      "76":["石川県 / 富山県 · 金沢市","石川县/富山县 · 金泽市"],
+      "78":["兵庫県 · 神戸市","兵库县 · 神户市"],
+      "79":["兵庫県 · 姫路市","兵库县 · 姬路市"],
+      "82":["広島県 · 広島市","广岛县 · 广岛市"],
+      "86":["岡山県 · 岡山市","冈山县 · 冈山市"],
+      "87":["香川県 · 高松市","香川县 · 高松市"],
+      "89":["愛媛県 · 松山市","爱媛县 · 松山市"],
+      "92":["福岡県 · 福岡市","福冈县 · 福冈市"],
+      "93":["福岡県 · 北九州市","福冈县 · 北九州市"],
+      "95":["長崎県 · 長崎市","长崎县 · 长崎市"],
+      "96":["熊本県 · 熊本市","熊本县 · 熊本市"],
+      "98":["沖縄県 · 那覇市","冲绳县 · 那霸市"],
+      "99":["鹿児島県 · 鹿児島市","鹿儿岛县 · 鹿儿岛市"]
+    };
+
+    // UNITED KINGDOM (+44) — English (Native) + 中文
+    const GB_AREA_CODES = {
+      "20":["Greater London · London","大伦敦 · 伦敦"],
+      "23":["Hampshire · Southampton / Portsmouth","汉普郡 · 南安普敦/朴茨茅斯"],
+      "24":["West Midlands · Coventry","西米德兰兹 · 考文垂"],
+      "28":["Northern Ireland · Belfast","北爱尔兰 · 贝尔法斯特"],
+      "29":["Wales · Cardiff","威尔士 · 卡迪夫"],
+      "113":["West Yorkshire · Leeds","西约克郡 · 利兹"],
+      "114":["South Yorkshire · Sheffield","南约克郡 · 谢菲尔德"],
+      "115":["Nottinghamshire · Nottingham","诺丁汉郡 · 诺丁汉"],
+      "116":["Leicestershire · Leicester","莱斯特郡 · 莱斯特"],
+      "117":["Bristol","布里斯托尔"],
+      "118":["Berkshire · Reading","伯克郡 · 雷丁"],
+      "121":["West Midlands · Birmingham","西米德兰兹 · 伯明翰"],
+      "131":["Scotland · Edinburgh","苏格兰 · 爱丁堡"],
+      "141":["Scotland · Glasgow","苏格兰 · 格拉斯哥"],
+      "151":["Merseyside · Liverpool","默西赛德 · 利物浦"],
+      "161":["Greater Manchester · Manchester","大曼彻斯特 · 曼彻斯特"],
+      "191":["Tyne and Wear · Newcastle upon Tyne","泰恩-威尔郡 · 纽卡斯尔"],
+      "1223":["Cambridgeshire · Cambridge","剑桥郡 · 剑桥"],
+      "1865":["Oxfordshire · Oxford","牛津郡 · 牛津"],
+      "1273":["East Sussex · Brighton","东萨塞克斯郡 · 布莱顿"],
+      "1224":["Scotland · Aberdeen","苏格兰 · 阿伯丁"],
+      "1752":["Devon · Plymouth","德文郡 · 普利茅斯"],
+      "1904":["North Yorkshire · York","北约克郡 · 约克"]
+    };
+
+    // INDIA (+91) — English (Official) + 中文
+    const IN_AREA_CODES = {
+      "11":["Delhi NCR · New Delhi","德里国家首都辖区 · 新德里"],
+      "22":["Maharashtra · Mumbai","马哈拉施特拉邦 · 孟买"],
+      "33":["West Bengal · Kolkata","西孟加拉邦 · 加尔各答"],
+      "40":["Telangana · Hyderabad","特伦甘纳邦 · 海得拉巴"],
+      "44":["Tamil Nadu · Chennai","泰米尔纳德邦 · 金奈"],
+      "80":["Karnataka · Bengaluru","卡纳塔克邦 · 班加罗尔"],
+      "20":["Maharashtra · Pune","马哈拉施特拉邦 · 浦那"],
+      "79":["Gujarat · Ahmedabad","古吉拉特邦 · 艾哈迈达巴德"],
+      "120":["Uttar Pradesh · Noida","北方邦 · 诺伊达"],
+      "124":["Haryana · Gurugram","哈里亚纳邦 · 古尔冈"],
+      "141":["Rajasthan · Jaipur","拉贾斯坦邦 · 斋浦尔"],
+      "172":["Chandigarh","昌迪加尔"],
+      "261":["Gujarat · Surat","古吉拉特邦 · 苏拉特"],
+      "422":["Tamil Nadu · Coimbatore","泰米尔纳德邦 · 哥印拜陀"],
+      "484":["Kerala · Kochi","喀拉拉邦 · 科钦"],
+      "522":["Uttar Pradesh · Lucknow","北方邦 · 勒克瑙"],
+      "612":["Bihar · Patna","比哈尔邦 · 巴特那"],
+      "712":["Maharashtra · Nagpur","马哈拉施特拉邦 · 那格浦尔"],
+      "731":["Madhya Pradesh · Indore","中央邦 · 印多尔"],
+      "755":["Madhya Pradesh · Bhopal","中央邦 · 博帕尔"]
+    };
+
+    // FRANCE (+33) — Français (Native) + 中文
+    const FR_AREA_CODES = {
+      "1":["Île-de-France · Paris","法兰西岛大区 · 巴黎都会区"],
+      "2":["Nord-Ouest · Nantes / Rennes / Rouen","法国西北部 · 南特/雷恩/鲁昂"],
+      "3":["Nord-Est · Lille / Strasbourg / Dijon","法国东北部 · 里尔/斯特拉斯堡/第戎"],
+      "4":["Sud-Est · Lyon / Marseille / Nice","法国东南部 · 里昂/马赛/尼斯"],
+      "5":["Sud-Ouest · Bordeaux / Toulouse","法国西南部 · 波尔多/图卢兹"]
+    };
+
+    // RUSSIA (+7) — Русский (Native) + 中文
+    const RU_AREA_CODES = {
+      "495":["Москва","莫斯科市"],
+      "498":["Московская область","莫斯科州"],
+      "499":["Москва","莫斯科市"],
+      "812":["Санкт-Петербург","圣彼得堡"],
+      "813":["Ленинградская область","列宁格勒州"],
+      "343":["Свердловская область · Екатеринбург","斯维尔德洛夫斯克州 · 叶卡捷琳堡"],
+      "351":["Челябинская область · Челябинск","车里雅宾斯克州 · 车里雅宾斯克"],
+      "383":["Новосибирская область · Новосибирск","新西伯利亚州 · 新西伯利亚"],
+      "391":["Красноярский край · Красноярск","克拉斯诺亚尔斯克边疆区"],
+      "395":["Иркутская область · Иркутск","伊尔库茨克州 · 伊尔库茨克"],
+      "401":["Калининградская область · Калининград","加里宁格勒州 · 加里宁格勒"],
+      "421":["Хабаровский край · Хабаровск","哈巴罗夫斯克边疆区"],
+      "423":["Приморский край · Владивосток","滨海边疆区 · 符拉迪沃斯托克(海参崴)"],
+      "831":["Нижегородская область · Нижний Новгород","下诺夫哥罗德州 · 下诺夫哥罗德"],
+      "843":["Республика Татарстан · Казань","鞑靼斯坦共和国 · 喀山"],
+      "846":["Самарская область · Самара","萨马拉州 · 萨马拉"],
+      "861":["Краснодарский край · Краснодар","克拉斯诺达尔边疆区 · 克拉斯诺达尔"],
+      "862":["Краснодарский край · Сочи","克拉斯诺达尔边疆区 · 索契"],
+      "863":["Ростовская область · Ростов-на-Дону","罗斯托夫州 · 顿河畔罗斯托夫"]
+    };
+
+    // ITALY (+39) — Italiano (Native) + 中文
+    const IT_AREA_CODES = {
+      "02":["Lombardia · Milano","伦巴第大区 · 米兰"],
+      "06":["Lazio · Roma","拉齐奥大区 · 罗马"],
+      "010":["Liguria · Genova","利古里亚大区 · 热那亚"],
+      "011":["Piemonte · Torino","皮埃蒙特大区 · 都灵"],
+      "040":["Friuli-Venezia Giulia · Trieste","弗留利-威尼斯朱利亚 · 的里雅斯特"],
+      "041":["Veneto · Venezia","威尼托大区 · 威尼斯"],
+      "045":["Veneto · Verona","威尼托大区 · 维罗纳"],
+      "049":["Veneto · Padova","威尼托大区 · 帕多瓦"],
+      "050":["Toscana · Pisa","托斯卡纳大区 · 比萨"],
+      "051":["Emilia-Romagna · Bologna","艾米利亚-罗马涅 · 博洛尼亚"],
+      "055":["Toscana · Firenze","托斯卡纳大区 · 佛罗伦萨"],
+      "070":["Sardegna · Cagliari","撒丁岛 · 卡利亚里"],
+      "080":["Puglia · Bari","普利亚大区 · 巴里"],
+      "081":["Campania · Napoli","坎帕尼亚大区 · 那不勒斯"],
+      "091":["Sicilia · Palermo","西西里大区 · 巴勒莫"],
+      "095":["Sicilia · Catania","西西里大区 · 卡塔尼亚"]
+    };
+
+    // SOUTH KOREA (+82) — 한국어 (Native) + Romanized + 中文
+    const KR_AREA_CODES = {
+      "2":["서울특별시 · Seoul","首尔特别市"],
+      "31":["경기도 · Gyeonggi-do","京畿道 · 水原/城南/龙仁"],
+      "32":["인천광역시 · Incheon","仁川广域市"],
+      "33":["강원특별자치도 · Gangwon-do","江原道 / 江原特别自治道"],
+      "41":["충청남도 · Chungcheongnam-do","忠清南道 · 天安"],
+      "42":["대전광역시 · Daejeon","大田广域市"],
+      "43":["충청북도 · Chungcheongbuk-do","忠清北道 · 清州"],
+      "44":["세종특별자치시 · Sejong","世宗特别自治市"],
+      "51":["부산광역시 · Busan","釜山广域市"],
+      "52":["울산광역시 · Ulsan","蔚山广域市"],
+      "53":["대구광역시 · Daegu","大邱广域市"],
+      "54":["경상북도 · Gyeongsangbuk-do","庆尚北道 · 浦项/龟尾"],
+      "55":["경상남도 · Gyeongsangnam-do","庆尚南道 · 昌原/金海"],
+      "61":["전라남도 · Jeollanam-do","全罗南道 · 丽水/顺天"],
+      "62":["광주광역시 · Gwangju","光州广域市"],
+      "63":["전북특별자치도 · Jeollabuk-do","全罗北道 / 全北特别自治道"],
+      "64":["제주특별자치도 · Jeju","济州特别自治道"]
+    };
+
+    // AUSTRALIA (+61) — English (Native) + 中文
+    const AU_AREA_CODES = {
+      "2":["New South Wales / ACT · Sydney / Canberra","新南威尔士州 / 首都领地 · 悉尼/堪培拉"],
+      "3":["Victoria / Tasmania · Melbourne / Hobart","维多利亚州 / 塔斯马尼亚州 · 墨尔本/霍巴特"],
+      "7":["Queensland · Brisbane / Gold Coast","昆士兰州 · 布里斯班/黄金海岸"],
+      "8":["WA / SA / NT · Perth / Adelaide / Darwin","西澳大利亚 / 南澳大利亚 / 北领地 · 珀斯/阿德莱德/达尔文"]
+    };
+
+    // SPAIN (+34) — Español (Native) + 中文
+    const ES_AREA_CODES = {
+      "91":["Comunidad de Madrid · Madrid","马德里自治区 · 马德里"],
+      "81":["Comunidad de Madrid · Madrid","马德里自治区 · 马德里"],
+      "93":["Cataluña · Barcelona","加泰罗尼亚 · 巴塞罗那"],
+      "83":["Cataluña · Barcelona","加泰罗尼亚 · 巴塞罗那"],
+      "96":["Comunidad Valenciana · Valencia / Alicante","瓦伦西亚自治区 · 瓦伦西亚/阿利坎特"],
+      "86":["Comunidad Valenciana","瓦伦西亚自治区"],
+      "95":["Andalucía · Sevilla / Málaga / Granada","安达卢西亚 · 塞维利亚/马拉加/格拉纳达"],
+      "94":["País Vasco / Cantabria · Bilbao / San Sebastián","巴斯克/坎塔布里亚 · 毕尔巴鄂/圣塞巴斯蒂安"],
+      "98":["Galicia / Asturias / Castilla · Vigo / A Coruña","加利西亚/阿斯图里亚斯/卡斯蒂利亚 · 维戈/拉科鲁尼亚"],
+      "976":["Aragón · Zaragoza","阿拉贡 · 萨拉戈萨"],
+      "971":["Islas Baleares · Palma de Mallorca","巴利阿里群岛 · 马略卡帕尔马"],
+      "922":["Canarias · Santa Cruz de Tenerife","加那利群岛 · 特内里费"],
+      "928":["Canarias · Las Palmas de Gran Canaria","加那利群岛 · 大加那利拉斯帕尔马斯"],
+      "968":["Región de Murcia · Murcia","穆尔西亚自治区 · 穆尔西亚"],
+      "948":["Navarra · Pamplona","纳瓦拉 · 潘普洛纳"]
+    };
+
+    // ARGENTINA (+54) — Español (Native) + 中文 (All 24 Provinces / Jurisdictions)
+    const AR_AREA_CODES = {
+      "11":["Capital Federal · Ciudad Autónoma de Buenos Aires (AMBA)","联邦首府 · 布宜诺斯艾利斯自治市"],
+      "221":["Buenos Aires · La Plata","布宜诺斯艾利斯省 · 拉普拉塔"],
+      "223":["Buenos Aires · Mar del Plata","布宜诺斯艾利斯省 · 马德普拉塔"],
+      "261":["Mendoza · Mendoza","门多萨省 · 门多萨"],
+      "264":["San Juan · San Juan","圣胡安省 · 圣胡安"],
+      "266":["San Luis · San Luis","圣路易省 · 圣路易斯"],
+      "280":["Chubut · Rawson / Trelew","丘布特省 · 罗森/特雷利乌"],
+      "291":["Buenos Aires · Bahía Blanca","布宜诺斯艾利斯省 · 布兰卡港"],
+      "299":["Neuquén · Neuquén","内乌肯省 · 内乌肯"],
+      "2901":["Tierra del Fuego · Ushuaia","火地岛省 · 乌斯怀亚"],
+      "2920":["Río Negro · Viedma","内格罗河省 · 别德马"],
+      "2944":["Río Negro · San Carlos de Bariloche","内格罗河省 · 巴里洛切"],
+      "2954":["La Pampa · Santa Rosa","拉潘帕省 · 圣罗莎"],
+      "2966":["Santa Cruz · Río Gallegos","圣克鲁斯省 · 里奥加耶戈斯"],
+      "341":["Santa Fe · Rosario","圣大非省(圣菲省) · 罗萨里奥"],
+      "342":["Santa Fe · Santa Fe","圣大非省(圣菲省) · 圣菲"],
+      "343":["Entre Ríos · Paraná","恩特雷里奥斯省 · 巴拉那"],
+      "351":["Córdoba · Córdoba","科尔多瓦省 · 科尔多瓦"],
+      "362":["Chaco · Resistencia","查科省 · 雷西斯滕西亚"],
+      "370":["Formosa · Formosa","福尔摩沙省 · 福尔摩沙"],
+      "376":["Misiones · Posadas","米西奥内斯省 · 波萨达斯"],
+      "379":["Corrientes · Corrientes","科连特斯省 · 科连特斯"],
+      "380":["La Rioja · La Rioja","拉里奥哈省 · 拉里奥哈"],
+      "381":["Tucumán · San Miguel de Tucumán","图库曼省 · 圣米格尔-德图库曼"],
+      "383":["Catamarca · San Fernando del Valle de Catamarca","卡塔马卡省 · 卡塔马卡"],
+      "385":["Santiago del Estero · Santiago del Estero","圣地亚哥-德尔埃斯特罗省"],
+      "387":["Salta · Salta","萨尔塔省 · 萨尔塔"],
+      "388":["Jujuy · San Salvador de Jujuy","胡胡伊省 · 圣萨尔瓦多"]
+    };
+
+    // VIETNAM (+84) — Tiếng Việt (Native) + 中文 (Complete 63 Provinces & Municipalities)
+    const VN_AREA_CODES = {
+      "24":["Hà Nội","河内市"],
+      "28":["TP Hồ Chí Minh","胡志明市"],
+      "203":["Quảng Ninh","广宁省"],
+      "204":["Bắc Giang","北江省"],
+      "205":["Lạng Sơn","谅山省"],
+      "206":["Cao Bằng","高平省"],
+      "207":["Tuyên Quang","宣光省"],
+      "208":["Thái Nguyên","泰原省(太原省)"],
+      "209":["Bắc Kạn","北乾省"],
+      "210":["Phú Thọ","富寿省"],
+      "211":["Vĩnh Phúc","永福省"],
+      "212":["Sơn La","山罗省"],
+      "213":["Lai Châu","莱州省"],
+      "214":["Lào Cai","老街省"],
+      "215":["Điện Biên","奠边省"],
+      "216":["Yên Bái","安沛省/安沛市"],
+      "218":["Hòa Bình","和平省"],
+      "219":["Hà Giang","河江省"],
+      "220":["Hải Dương","海阳省"],
+      "221":["Hưng Yên","兴安省"],
+      "222":["Bắc Ninh","北宁省"],
+      "225":["Hải Phòng","海防市"],
+      "226":["Hà Nam","河南省"],
+      "227":["Thái Bình","太平省"],
+      "228":["Nam Định","南定省"],
+      "229":["Ninh Bình","宁平省"],
+      "232":["Quảng Bình","广平省"],
+      "233":["Quảng Trị","广治省"],
+      "234":["Thừa Thiên Huế","顺化/承天顺化省"],
+      "235":["Quảng Nam","广南省"],
+      "236":["Đà Nẵng","岘港市"],
+      "237":["Thanh Hóa","清化省"],
+      "238":["Nghệ An","乂安省"],
+      "239":["Hà Tĩnh","河静省"],
+      "251":["Đồng Nai","同奈省"],
+      "252":["Bình Thuận","平顺省"],
+      "254":["Bà Rịa-Vũng Tàu","巴地-头顿省(巴里头顿)"],
+      "255":["Quảng Ngãi","广义省"],
+      "256":["Bình Định","平定省"],
+      "257":["Phú Yên","富安省"],
+      "258":["Khánh Hòa","庆和省"],
+      "259":["Ninh Thuận","宁顺省"],
+      "260":["Kon Tum","昆嵩省"],
+      "261":["Đắk Nông","得农省"],
+      "262":["Đắk Lắk","多乐省"],
+      "263":["Lâm Đồng","林同省"],
+      "269":["Gia Lai","嘉莱省"],
+      "270":["Vĩnh Long","永隆省"],
+      "271":["Bình Phước","平福省"],
+      "272":["Long An","隆安省"],
+      "273":["Tiền Giang","前江省"],
+      "274":["Bình Dương","平阳省"],
+      "275":["Bến Tre","槟椥省"],
+      "276":["Tây Ninh","西宁省"],
+      "277":["Đồng Tháp","同塔省"],
+      "290":["Cà Mau","金瓯省"],
+      "291":["Bạc Liêu","薄寮省(薄尞)"],
+      "292":["Cần Thơ","芹苴市"],
+      "293":["Hậu Giang","后江省"],
+      "294":["Trà Vinh","茶荣省"],
+      "296":["An Giang","安江省"],
+      "297":["Kiên Giang","坚江省"],
+      "299":["Sóc Trăng","朔庄省(溯庄)"]
+    };
+
+    // KAZAKHSTAN (+7) — Қазақша / English (Native) + 中文 (Complete 20 Regions & Cities)
+    const KZ_AREA_CODES = {
+      "7172":["Астана · Astana","阿斯塔纳 (首都)"],
+      "717":["Астана · Astana","阿斯塔纳 (首都)"],
+      "727":["Алматы · Almaty","阿拉木图"],
+      "72772":["Алматы облысы · Almaty Region (Konaev)","阿拉木图州"],
+      "7252":["Шымкент · Shymkent","奇姆肯特"],
+      "72533":["Түркістан облысы · Turkistan Region","突厥斯坦州"],
+      "7162":["Ақмола облысы · Akmola Region (Kokshetau)","阿克莫拉州"],
+      "7212":["Қарағанды облысы · Karaganda Region","卡拉干达州"],
+      "7142":["Қостанай облысы · Kostanay Region","库斯塔奈州"],
+      "7182":["Павлодар облысы · Pavlodar Region","巴甫洛达尔州"],
+      "7152":["Солтүстік Қазақстан · North-Kazakhstan Region","北哈萨克斯坦州"],
+      "7132":["Ақтөбе облысы · Aktobe Region","阿克托贝州"],
+      "7122":["Атырау облысы · Atyrau Region","阿特劳州"],
+      "7292":["Маңғыстау облысы · Mangystau Region (Aktau)","曼吉斯套州"],
+      "7112":["Батыс Қазақстан · West-Kazakhstan Region (Oral)","西哈萨克斯坦州"],
+      "7102":["Ұлытау облысы · Ulytau Region (Zhezkazgan)","乌勒套州"],
+      "7232":["Шығыс Қазақстан · East-Kazakhstan Region (Oskemen)","东哈萨克斯坦州"],
+      "7242":["Қызылорда облысы · Kyzylorda Region","克孜勒奥尔达州"],
+      "7262":["Жамбыл облысы · Zhambyl Region (Taraz)","江布尔州"],
+      "7222":["Абай облысы · Abai Region (Semey)","阿拜州"],
+      "7282":["Жетісу облысы · Jetisu Region (Taldykorgan)","杰特苏州"]
+    };
+
+    const AREA_CODE_TABLES = {
+      US: US_AREA_CODES, CA: CA_AREA_CODES, MX: MX_AREA_CODES, BR: BR_AREA_CODES,
+      CN: CN_AREA_CODES, DE: DE_AREA_CODES, JP: JP_AREA_CODES, GB: GB_AREA_CODES,
+      IN: IN_AREA_CODES, FR: FR_AREA_CODES, RU: RU_AREA_CODES, IT: IT_AREA_CODES,
+      KR: KR_AREA_CODES, AU: AU_AREA_CODES, ES: ES_AREA_CODES, AR: AR_AREA_CODES,
+      VN: VN_AREA_CODES, KZ: KZ_AREA_CODES
+    };
+
+    // Build NANP non-US/CA territory lookup map (3-digit NPA -> Country)
+    const NANP_TERRITORY_MAP = {};
+    COUNTRIES.forEach(c => {
+      if (c.nanp) {
+        c.nanp.forEach(npa => { NANP_TERRITORY_MAP[npa] = c; });
+      }
+    });
+
+    // Build dial-code lookup table sorted by descending length for longest-prefix match
+    const DIAL_ENTRIES = COUNTRIES
+      .filter(c => !c.nanp && c.iso !== "CA" && c.iso !== "KZ") // +1 and +7 handled via smart disambiguation
+      .map(c => ({ dial: c.dial, country: c }))
+      .sort((a, b) => b.dial.length - a.dial.length);
+
+    // =========================================================================
+    // 4. CORE PHONE NUMBER PARSER ENGINE
+    // =========================================================================
+    function unpackRegion(entry) {
+      if (Array.isArray(entry)) return { native: entry[0], zh: entry[1] || "" };
+      return { native: String(entry || ""), zh: "" };
+    }
+
+    function longestMatch(str, table, maxLen = 5, minLen = 1) {
+      const upper = Math.min(maxLen, str.length);
+      for (let len = upper; len >= minLen; len--) {
+        const sub = str.slice(0, len);
+        if (table[sub]) {
+          const u = unpackRegion(table[sub]);
+          return { code: sub, native: u.native, zh: u.zh };
+        }
+      }
+      return null;
+    }
+
+    function detectRegion(iso, nsnRaw) {
+      let nsn = nsnRaw;
+      let areaCode = null;
+      let regionNative = null;
+      let regionZh = null;
+      let numType = "普通/地理号码";
+      let precision = "country";
+
+      const setFromEntry = (code, entry, type) => {
+        const u = unpackRegion(entry);
+        areaCode = code;
+        regionNative = u.native;
+        regionZh = u.zh;
+        numType = type;
+        precision = "region";
+      };
+
+      const setFromMatch = (m, prefix, type) => {
+        areaCode = (prefix || "") + m.code;
+        regionNative = m.native;
+        regionZh = m.zh;
+        numType = type;
+        precision = "region";
+      };
+
+      if (iso === "US") {
+        const npa = nsn.slice(0, 3);
+        if (US_AREA_CODES[npa]) {
+          setFromEntry(npa, US_AREA_CODES[npa], "手机 / 固话通用地理号 (NANP)");
+        } else if (["800","833","844","855","866","877","888"].includes(npa)) {
+          setFromEntry(npa, ["North America · Toll-Free", "美国/北美免费电话"], "免费电话");
+        }
+      } else if (iso === "CA") {
+        const npa = nsn.slice(0, 3);
+        if (CA_AREA_CODES[npa]) {
+          setFromEntry(npa, CA_AREA_CODES[npa], "手机 / 固话通用地理号 (NANP)");
+        }
+      } else if (iso === "MX") {
+        if (nsn.startsWith("1") && nsn.length === 11) nsn = nsn.slice(1);
+        const m2 = longestMatch(nsn, MX_AREA_CODES, 2, 2);
+        const m3 = !m2 ? longestMatch(nsn, MX_AREA_CODES, 3, 3) : null;
+        const m = m2 || m3;
+        if (m) {
+          setFromMatch(m, "", "手机 / 固话统一10位地理号 (LADA)");
+        } else if (nsn.startsWith("800")) {
+          setFromEntry("800", ["México · Número Gratuito (Lada 800)", "墨西哥全国免费电话"], "免费电话");
+        }
+      } else if (iso === "BR") {
+        if (nsn.startsWith("0") && nsn.length >= 11) nsn = nsn.slice(1);
+        const ddd = nsn.slice(0, 2);
+        if (BR_AREA_CODES[ddd]) {
+          const rest = nsn.slice(2);
+          const brType = (rest.startsWith("9") && rest.length >= 8)
+            ? "移动手机 (9位 · 含地理DDD)"
+            : (rest.length >= 7 ? "固定电话 (8位 · 含地理DDD)" : "巴西地理号码 (DDD)");
+          setFromEntry(ddd, BR_AREA_CODES[ddd], brType);
+        }
+      } else if (iso === "CN") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (/^1[3-9]\d{2,}/.test(nsn)) {
+          const p3 = nsn.slice(0, 3);
+          let carrier = "中国大陆移动手机";
+          if (/^(134|135|136|137|138|139|147|150|151|152|157|158|159|172|178|182|183|184|187|188|195|197|198)/.test(p3)) carrier = "中国移动 (手机号码)";
+          else if (/^(130|131|132|145|155|156|166|175|176|185|186|196)/.test(p3)) carrier = "中国联通 (手机号码)";
+          else if (/^(133|149|153|173|177|180|181|189|190|191|193|199)/.test(p3)) carrier = "中国电信 (手机号码)";
+          else if (/^(192)/.test(p3)) carrier = "中国广电 (手机号码)";
+          areaCode = p3;
+          regionNative = carrier;
+          regionZh = "";
+          numType = "中国大陆手机号";
+          precision = "carrier";
+        } else {
+          const m = longestMatch(nsn, CN_AREA_CODES, 3, 2);
+          if (m) setFromMatch(m, "0", "固定电话 (含城市区号)");
+        }
+      } else if (iso === "DE") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (/^(15|16|17)/.test(nsn)) numType = "德国移动手机 (非地理号)";
+        else {
+          const m = longestMatch(nsn, DE_AREA_CODES, 3, 2);
+          if (m) setFromMatch(m, "0", "德国固定电话 (Vorwahl)");
+        }
+      } else if (iso === "JP") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (/^(70|80|90)/.test(nsn)) numType = "日本移动手机 (非地理号)";
+        else {
+          const m = longestMatch(nsn, JP_AREA_CODES, 2, 1);
+          if (m) setFromMatch(m, "0", "日本固定电话 (市外局番)");
+        }
+      } else if (iso === "GB") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (nsn.startsWith("7")) numType = "英国移动手机 (非地理号)";
+        else {
+          const m = longestMatch(nsn, GB_AREA_CODES, 4, 2);
+          if (m) setFromMatch(m, "0", "英国固定电话 (地理区号)");
+        }
+      } else if (iso === "IN") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (/^[6-9]\d{9}$/.test(nsn)) numType = "印度移动手机 (10位)";
+        else {
+          const m = longestMatch(nsn, IN_AREA_CODES, 3, 2);
+          if (m) setFromMatch(m, "0", "印度固定电话 (STD区号)");
+        }
+      } else if (iso === "FR") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (/^[67]/.test(nsn)) numType = "法国移动手机 (非地理号)";
+        else {
+          const m = longestMatch(nsn, FR_AREA_CODES, 1, 1);
+          if (m) setFromMatch(m, "0", "法国固定电话 (大区号)");
+        }
+      } else if (iso === "RU") {
+        if (nsn.startsWith("9")) numType = "俄罗斯移动手机 (9xx)";
+        else {
+          const m = longestMatch(nsn, RU_AREA_CODES, 3, 3);
+          if (m) setFromMatch(m, "", "俄罗斯固定电话 (地理区号)");
+        }
+      } else if (iso === "IT") {
+        if (nsn.startsWith("3")) numType = "意大利移动手机 (3xx)";
+        else {
+          const m = longestMatch(nsn, IT_AREA_CODES, 3, 2);
+          if (m) setFromMatch(m, "", "意大利固定电话 (含首位0)");
+        }
+      } else if (iso === "KR") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (nsn.startsWith("10")) numType = "韩国移动手机 (010)";
+        else {
+          const m = longestMatch(nsn, KR_AREA_CODES, 2, 1);
+          if (m) setFromMatch(m, "0", "韩国固定电话 (地理区号)");
+        }
+      } else if (iso === "AU") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (nsn.startsWith("4")) numType = "澳大利亚移动手机 (04xx)";
+        else {
+          const m = longestMatch(nsn, AU_AREA_CODES, 1, 1);
+          if (m) setFromMatch(m, "0", "澳大利亚固定电话 (州/领地)");
+        }
+      } else if (iso === "ES") {
+        if (/^[67]/.test(nsn)) numType = "西班牙移动手机 (6xx/7xx)";
+        else {
+          const m = longestMatch(nsn, ES_AREA_CODES, 3, 2);
+          if (m) setFromMatch(m, "", "西班牙固定电话 (省份码)");
+        }
+      } else if (iso === "AR") {
+        let isMob = false;
+        if (nsn.startsWith("9") && nsn.length >= 10) {
+          isMob = true;
+          nsn = nsn.slice(1);
+        }
+        const m = longestMatch(nsn, AR_AREA_CODES, 4, 2);
+        if (m) setFromMatch(m, "", isMob ? "阿根廷移动手机 (含地理区号)" : "阿根廷固定电话 (地理区号)");
+      } else if (iso === "VN") {
+        if (nsn.startsWith("0")) nsn = nsn.slice(1);
+        if (/^[35789]/.test(nsn)) {
+          numType = "越南移动手机 (非地理号)";
+        } else {
+          const m = longestMatch(nsn, VN_AREA_CODES, 3, 2);
+          if (m) setFromMatch(m, "0", "越南固定电话 (省/直辖市区号)");
+        }
+      } else if (iso === "KZ") {
+        if (/^(70|747|77)/.test(nsn)) {
+          numType = "哈萨克斯坦移动手机 (70x/77x)";
+        } else {
+          const m = longestMatch(nsn, KZ_AREA_CODES, 5, 3);
+          if (m) setFromMatch(m, "", "哈萨克斯坦固定电话 (州/市区号)");
+        }
+      }
+
+      return { areaCode, region: regionNative, regionNative, regionZh, numType, precision, cleanNsn: nsn };
+    }
+
+    // =========================================================================
+    // 4B. PHONE NUMBER AUTHENTICITY & LENGTH VALIDATION ENGINE
+    // Format: iso -> { min, max, label } (NSN length excluding country code & domestic trunk 0, except IT landline)
+    // =========================================================================
+    const COUNTRY_LENGTH_RULES = {
+      US: { min: 10, max: 10, label: "10 位 (3位区号 + 7位本地号)" },
+      CA: { min: 10, max: 10, label: "10 位 (3位区号 + 7位本地号)" },
+      MX: { min: 10, max: 10, label: "10 位 (手机与固话统一10位)" },
+      BR: { min: 10, max: 11, label: "10 位(固话) 或 11 位(手机含9)" },
+      CN: { min: 10, max: 11, label: "11 位(手机) 或 10–11 位(固话)" },
+      DE: { min: 7, max: 12, label: "10–11 位(手机) 或 7–12 位(固话)" },
+      JP: { min: 9, max: 10, label: "10 位(手机) 或 9 位(固话)" },
+      GB: { min: 9, max: 10, label: "10 位(手机) 或 9–10 位(固话)" },
+      IN: { min: 10, max: 10, label: "10 位 (手机与固话STD合计10位)" },
+      FR: { min: 9, max: 9, label: "9 位 (不含首位0)" },
+      RU: { min: 10, max: 10, label: "10 位 (3位区号 + 7位本地号)" },
+      KZ: { min: 10, max: 10, label: "10 位 (区号 + 本地号)" },
+      IT: { min: 8, max: 11, label: "9–10 位(手机) 或 8–11 位(固话含0)" },
+      KR: { min: 8, max: 10, label: "10 位(手机010) 或 8–10 位(固话)" },
+      AU: { min: 9, max: 9, label: "9 位 (不含首位0)" },
+      ES: { min: 9, max: 9, label: "9 位 (手机6/7或固话8/9开头)" },
+      AR: { min: 10, max: 11, label: "10 位(固话) 或 11 位(国际手机含9)" },
+      VN: { min: 9, max: 10, label: "9 位(手机) 或 10 位(固话2xx)" },
+      HK: { min: 8, max: 8, label: "8 位" },
+      MO: { min: 8, max: 8, label: "8 位" },
+      TW: { min: 8, max: 9, label: "9 位(手机) 或 8–9 位(固话)" },
+      SG: { min: 8, max: 8, label: "8 位" },
+      MY: { min: 9, max: 10, label: "9–10 位" },
+      TH: { min: 8, max: 9, label: "9 位(手机) 或 8 位(固话)" },
+      ID: { min: 9, max: 12, label: "9–12 位" },
+      PH: { min: 10, max: 10, label: "10 位" },
+      NZ: { min: 8, max: 10, label: "8–10 位" },
+      TR: { min: 10, max: 10, label: "10 位" },
+      SA: { min: 9, max: 9, label: "9 位" },
+      AE: { min: 8, max: 9, label: "9 位(手机) 或 8 位(固话)" },
+      NL: { min: 9, max: 9, label: "9 位" },
+      CH: { min: 9, max: 9, label: "9 位" },
+      PL: { min: 9, max: 9, label: "9 位" },
+      BE: { min: 8, max: 9, label: "9 位(手机) 或 8 位(固话)" },
+      SE: { min: 7, max: 10, label: "7–10 位" },
+      NO: { min: 8, max: 8, label: "8 位" },
+      DK: { min: 8, max: 8, label: "8 位" },
+      PT: { min: 9, max: 9, label: "9 位" },
+      GR: { min: 10, max: 10, label: "10 位" },
+      CZ: { min: 9, max: 9, label: "9 位" },
+      RO: { min: 9, max: 9, label: "9 位" },
+      HU: { min: 8, max: 9, label: "8–9 位" },
+      UA: { min: 9, max: 9, label: "9 位" },
+      IL: { min: 8, max: 9, label: "9 位(手机) 或 8 位(固话)" },
+      CO: { min: 10, max: 10, label: "10 位" },
+      CL: { min: 9, max: 9, label: "9 位" },
+      PE: { min: 9, max: 9, label: "9 位" },
+      VE: { min: 10, max: 10, label: "10 位" },
+      ZA: { min: 9, max: 9, label: "9 位" },
+      EG: { min: 9, max: 10, label: "10 位(手机) 或 9 位(固话)" },
+      NG: { min: 10, max: 10, label: "10 位" },
+      PK: { min: 10, max: 10, label: "10 位" },
+      BD: { min: 10, max: 10, label: "10 位" },
+      KH: { min: 8, max: 9, label: "8–9 位" },
+      LA: { min: 8, max: 10, label: "8–10 位" },
+      MM: { min: 8, max: 10, label: "8–10 位" },
+      UZ: { min: 9, max: 9, label: "9 位" },
+      RS: { min: 8, max: 9, label: "8–9 位" },
+      BG: { min: 8, max: 9, label: "8–9 位" },
+      HR: { min: 8, max: 9, label: "8–9 位" },
+      SI: { min: 8, max: 8, label: "8 位" },
+      SK: { min: 9, max: 9, label: "9 位" }
+    };
+
+    function hasSequentialDigits(str, minRun = 6) {
+      if (!str || str.length < minRun) return null;
+      let asc = 1, desc = 1;
+      for (let i = 1; i < str.length; i++) {
+        const prev = str.charCodeAt(i - 1);
+        const curr = str.charCodeAt(i);
+        if (curr === prev + 1) { asc++; desc = 1; }
+        else if (curr === prev - 1) { desc++; asc = 1; }
+        else { asc = 1; desc = 1; }
+        if (asc >= minRun) return str.slice(i - minRun + 1, i + 1);
+        if (desc >= minRun) return str.slice(i - minRun + 1, i + 1);
+      }
+      return null;
+    }
+
+    function validatePhoneNumber(country, dialCode, rawNsn, regionInfo) {
+      const iso = country.iso;
+      const errors = [];
+      const warnings = [];
+      const passes = [];
+
+      // Normalize NSN for length check (strip domestic trunk 0 where countries drop it in E.164, except Italy)
+      let nsn = rawNsn;
+      let legacyMxPrefix = false;
+      if (iso === "MX" && nsn.startsWith("1") && nsn.length === 11) {
+        legacyMxPrefix = true;
+        warnings.push("检测到墨西哥 2019 年前旧手机前缀 1（11位），现代国际格式应去掉 1 变为 10 位");
+        nsn = nsn.slice(1);
+      } else if (["CN","DE","JP","GB","IN","FR","KR","AU","VN","BR"].includes(iso) && nsn.startsWith("0") && nsn.length > 6) {
+        warnings.push("区号后包含国内长途前缀 0，国际 E.164 标准通常省略该 0");
+        nsn = nsn.slice(1);
+      }
+
+      const totalE164Len = dialCode.length + nsn.length;
+      const nsnLen = nsn.length;
+
+      // 1. Global ITU-T E.164 length check
+      if (totalE164Len > 15) {
+        errors.push(`违反 ITU-T E.164 国际标准：总位数 ${totalE164Len} 位，超过上限 15 位（多出 ${totalE164Len - 15} 位）`);
+      } else if (nsnLen < 4) {
+        errors.push(`号码严重缺位：去除国家码后仅 ${nsnLen} 位，无法构成有效电话号码`);
+      } else {
+        passes.push(`ITU-T E.164 总长度合规（共 ${totalE164Len} 位，≤15 位）`);
+      }
+
+      // 2. Country & Service-Type Specific Length Validation
+      let expectedMin = 5, expectedMax = 12, expectedLabel = "5–12 位（国际通用参考）";
+      if (COUNTRY_LENGTH_RULES[iso]) {
+        expectedMin = COUNTRY_LENGTH_RULES[iso].min;
+        expectedMax = COUNTRY_LENGTH_RULES[iso].max;
+        expectedLabel = COUNTRY_LENGTH_RULES[iso].label;
+      }
+
+      // Refine exact expected length by number type for key countries
+      if (iso === "CN") {
+        if (/^1[3-9]/.test(nsn)) { expectedMin = 11; expectedMax = 11; expectedLabel = "11 位（中国大陆手机号）"; }
+        else if (/^1[0-2]/.test(nsn)) { errors.push("中国大陆手机号码不会以 10/11/12 开头，号段无效"); }
+      } else if (iso === "BR" && nsnLen >= 3) {
+        const ddd = nsn.slice(0, 2);
+        const third = nsn[2];
+        if (!BR_AREA_CODES[ddd]) {
+          errors.push(`巴西 DDD 区号 "${ddd}" 不存在（巴西仅启用 67 个有效地理 DDD）`);
+        }
+        if (third === "9") { expectedMin = 11; expectedMax = 11; expectedLabel = "11 位（巴西手机：2位DDD + 9 + 8位）"; }
+        else if (/^[2-5]$/.test(third)) { expectedMin = 10; expectedMax = 10; expectedLabel = "10 位（巴西固话：2位DDD + 8位）"; }
+        else if (/^[01678]$/.test(third)) {
+          errors.push(`巴西本地号首位 "${third}" 异常（手机应为 9 开头 11 位，固话应为 2–5 开头 10 位）`);
+        }
+      } else if (iso === "VN" && nsnLen >= 2) {
+        if (/^[35789]/.test(nsn)) { expectedMin = 9; expectedMax = 9; expectedLabel = "9 位（越南手机，不含首位0）"; }
+        else if (nsn.startsWith("2")) { expectedMin = 10; expectedMax = 10; expectedLabel = "10 位（越南固话 2xx，不含首位0）"; }
+      } else if (iso === "JP" && nsnLen >= 2) {
+        if (/^(70|80|90)/.test(nsn)) { expectedMin = 10; expectedMax = 10; expectedLabel = "10 位（日本手机，不含首位0）"; }
+        else { expectedMin = 9; expectedMax = 9; expectedLabel = "9 位（日本固话，不含首位0）"; }
+      } else if (iso === "GB" && nsnLen >= 2) {
+        if (nsn.startsWith("7")) { expectedMin = 10; expectedMax = 10; expectedLabel = "10 位（英国手机，不含首位0）"; }
+      } else if (iso === "KR" && nsnLen >= 2) {
+        if (nsn.startsWith("10")) { expectedMin = 10; expectedMax = 10; expectedLabel = "10 位（韩国手机 010，不含首位0）"; }
+      } else if (iso === "AR" && nsnLen >= 2) {
+        if (nsn.startsWith("9")) { expectedMin = 11; expectedMax = 11; expectedLabel = "11 位（阿根廷国际手机 9 + 10位）"; }
+        else { expectedMin = 10; expectedMax = 10; expectedLabel = "10 位（阿根廷固话）"; }
+      }
+
+      if (nsnLen >= 4) {
+        if (nsnLen < expectedMin) {
+          errors.push(`缺少 ${expectedMin - nsnLen} 位数字：当前本国号码 ${nsnLen} 位，${country.cn}标准应为 ${expectedLabel}`);
+        } else if (nsnLen > expectedMax) {
+          errors.push(`多出 ${nsnLen - expectedMax} 位数字：当前本国号码 ${nsnLen} 位，${country.cn}标准应为 ${expectedLabel}`);
+        } else {
+          passes.push(`本国号码位数准确（${nsnLen} 位，符合 ${expectedLabel}）`);
+        }
+      }
+
+      // 3. Country-Specific Structural Authenticity Rules
+      if ((iso === "US" || iso === "CA" || country.nanp) && nsnLen >= 6) {
+        const npa = nsn.slice(0, 3);
+        const nxx = nsn.slice(3, 6);
+        const line = nsn.slice(6, 10);
+        if (/^[01]/.test(npa)) {
+          errors.push(`北美区号 (NPA) "${npa}" 不能以 0 或 1 开头，违反 NANP 编号规则`);
+        }
+        if (/^[01]/.test(nxx)) {
+          errors.push(`北美局号 (NXX) "${nxx}" 不能以 0 或 1 开头，明显非真实号码`);
+        }
+        if (nxx === "555" && line.length === 4 && Number(line) >= 100 && Number(line) <= 199) {
+          warnings.push(`检测到北美影视/虚构专用号段 "555-${line}"（555-0100 至 555-0199 为官方保留虚构号）`);
+        }
+      }
+      if (iso === "IN" && nsnLen === 10 && /^[0-5]/.test(nsn) && regionInfo.precision !== "region") {
+        warnings.push("印度 10 位手机号码通常以 6–9 开头；若为固话请核对城市 STD 区号");
+      }
+
+      // 4. Obvious Fake / Test / Placeholder Pattern Heuristics (checked on subscriber tail)
+      const localTail = (regionInfo.areaCode && nsn.startsWith(regionInfo.areaCode.replace(/^0/, "")))
+        ? nsn.slice(regionInfo.areaCode.replace(/^0/, "").length)
+        : nsn;
+
+      if (/^(\d)\1{4,}$/.test(localTail) || /(\d)\1{5,}/.test(nsn)) {
+        warnings.push("本地号段全部或连续 6 位以上为相同数字，高度疑似虚构/占位号码");
+      }
+      const seq = hasSequentialDigits(nsn, 6);
+      if (seq) {
+        warnings.push(`检测到连续顺子数字 "${seq}"，疑似测试或随意填写的虚假号码`);
+      }
+      if (/^0+$/.test(localTail) && localTail.length >= 4) {
+        errors.push("本地号码全为 0，明显违反真实性");
+      }
+      if (/^(\d{2})\1{3,}$/.test(localTail)) {
+        warnings.push("本地号码呈现机械重复两位数字模式，疑似非真实客户号码");
+      }
+
+      // Determine final verdict
+      let status = "valid";
+      let statusLabel = "格式与真实性校验通过";
+      let shortLabel = "有效";
+      let summary = `位数完整（${nsnLen}位），未发现明显虚假特征`;
+
+      if (errors.length > 0) {
+        status = "invalid";
+        statusLabel = "号码异常 / 违反真实性";
+        shortLabel = errors[0].includes("缺少") ? "缺位数" : (errors[0].includes("多出") || errors[0].includes("超过上限") ? "多位数" : "无效号码");
+        summary = errors[0];
+      } else if (warnings.length > 0) {
+        status = "warning";
+        statusLabel = "位数合规 · 疑似测试/风险号";
+        shortLabel = "疑似测试/风险";
+        summary = warnings[0];
+      }
+
+      return {
+        status,
+        statusLabel,
+        shortLabel,
+        summary,
+        nsnLen,
+        expectedMin,
+        expectedMax,
+        expectedLabel,
+        totalE164Len,
+        errors,
+        warnings,
+        passes,
+        legacyMxPrefix
+      };
+    }
+
+    function parsePhoneNumber(rawInput) {
+      const trimmed = (rawInput || "").trim();
+      if (!trimmed) return { empty: true };
+
+      // Detect prefix type before stripping non-digits
+      let prefixType = "无前缀自动识别";
+      let prefixBadgeClass = "bg-amber-50 text-amber-700 border-amber-200";
+      let digits = "";
+
+      if (trimmed.startsWith("+")) {
+        prefixType = "+ 国际前缀";
+        prefixBadgeClass = "bg-indigo-50 text-indigo-700 border-indigo-200";
+        digits = trimmed.slice(1).replace(/\D/g, "");
+      } else {
+        const onlyDigits = trimmed.replace(/\D/g, "");
+        if (onlyDigits.startsWith("00") && onlyDigits.length > 4) {
+          prefixType = "00 国际前缀";
+          prefixBadgeClass = "bg-blue-50 text-blue-700 border-blue-200";
+          digits = onlyDigits.slice(2);
+        } else if (onlyDigits.startsWith("011") && onlyDigits.length > 6) {
+          prefixType = "011 北美国际前缀";
+          prefixBadgeClass = "bg-blue-50 text-blue-700 border-blue-200";
+          digits = onlyDigits.slice(3);
+        } else {
+          digits = onlyDigits;
+        }
+      }
+
+      if (!digits || digits.length < 3) {
+        return { error: "号码位数过短，请至少输入国际区号及有效数字（例如 +52 55... 或 55119...）", raw: trimmed };
+      }
+
+      let matchedCountry = null;
+      let dialCode = "";
+      let nsn = "";
+
+      // Special handling for +1 (NANP: US, Canada, Caribbean/Pacific territories)
+      if (digits.startsWith("1")) {
+        dialCode = "1";
+        nsn = digits.slice(1);
+        const npa = nsn.slice(0, 3);
+        if (NANP_TERRITORY_MAP[npa]) {
+          matchedCountry = NANP_TERRITORY_MAP[npa];
+        } else if (CA_AREA_CODES[npa]) {
+          matchedCountry = COUNTRY_BY_ISO["CA"];
+        } else {
+          matchedCountry = COUNTRY_BY_ISO["US"];
+        }
+      }
+      // Special handling for +7 (Russia vs Kazakhstan)
+      else if (digits.startsWith("7")) {
+        dialCode = "7";
+        nsn = digits.slice(1);
+        if (/^[67]/.test(nsn)) {
+          matchedCountry = COUNTRY_BY_ISO["KZ"];
+        } else {
+          matchedCountry = COUNTRY_BY_ISO["RU"];
+        }
+      }
+      // Standard longest-prefix match across all remaining countries
+      else {
+        for (const entry of DIAL_ENTRIES) {
+          if (digits.startsWith(entry.dial)) {
+            matchedCountry = entry.country;
+            dialCode = entry.dial;
+            nsn = digits.slice(entry.dial.length);
+            break;
+          }
+        }
+      }
+
+      if (!matchedCountry) {
+        return { error: `未匹配到有效的国际电话区号（解析数字：${digits}），请检查开头区号是否正确。`, raw: trimmed };
+      }
+
+      const regionInfo = detectRegion(matchedCountry.iso, nsn);
+      const validation = validatePhoneNumber(matchedCountry, dialCode, nsn, regionInfo);
+      const gdpMeta = REGION_COUNTRIES_META[matchedCountry.iso] || null;
+      const e164 = `+${dialCode}${nsn}`;
+      const formatted = formatReadable(dialCode, nsn, regionInfo.areaCode);
+
+      return {
+        ok: true,
+        raw: trimmed,
+        prefixType,
+        prefixBadgeClass,
+        country: matchedCountry,
+        dialCode,
+        nsn,
+        e164,
+        formatted,
+        areaCode: regionInfo.areaCode,
+        region: regionInfo.regionNative,
+        regionNative: regionInfo.regionNative,
+        regionZh: regionInfo.regionZh,
+        numType: regionInfo.numType,
+        precision: regionInfo.precision,
+        gdpMeta,
+        validation
+      };
+    }
+
+    function formatReadable(dial, nsn, areaCode) {
+      if (!nsn) return `+${dial}`;
+      if (dial === "1" && nsn.length === 10) {
+        return `+1 (${nsn.slice(0,3)}) ${nsn.slice(3,6)}-${nsn.slice(6)}`;
+      }
+      if (areaCode && nsn.startsWith(areaCode.replace(/^0/, ""))) {
+        const cleanAc = areaCode.replace(/^0/, "");
+        const rest = nsn.slice(cleanAc.length);
+        const grouped = rest.replace(/(\d{4})(?=\d)/g, "$1 ");
+        return `+${dial} ${cleanAc} ${grouped}`.trim();
+      }
+      const grouped = nsn.replace(/(\d{3,4})(?=\d)/g, "$1 ");
+      return `+${dial} ${grouped}`.trim();
+    }
+
+    function getLocalTimeStr(tz) {
+      try {
+        return new Intl.DateTimeFormat("zh-CN", {
+          timeZone: tz,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          month: "2-digit",
+          day: "2-digit",
+          hour12: false
+        }).format(new Date());
+      } catch (e) {
+        return "—";
+      }
+    }
+
+    // =========================================================================
+    // 5. STATE & UI RENDERING
+    // =========================================================================
+    let state = {
+      activeTab: "home",
+      regionFilter: "all",
+      regionSort: "gdp",
+      currentResult: null,
+      history: [],
+      batchResults: [],
+      modalCountryIso: null,
+      clockTimer: null
+    };
+
+    try {
+      const saved = localStorage.getItem("global_phone_locator_history_v1");
+      if (saved) state.history = JSON.parse(saved).slice(0, 8);
+    } catch (e) {
+      state.history = [];
+    }
+
+    function saveHistory(raw) {
+      if (!raw) return;
+      state.history = [raw, ...state.history.filter(item => item !== raw)].slice(0, 8);
+      try {
+        localStorage.setItem("global_phone_locator_history_v1", JSON.stringify(state.history));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`已复制：${text}`)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(`已复制：${text}`); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function renderValidationPanel(v) {
+      if (!v) return "";
+      const palette = v.status === "valid"
+        ? { wrap: "bg-emerald-50/70 border-emerald-200", badge: "bg-emerald-600 text-white", icon: "shield-check", iconColor: "text-emerald-600", title: "text-emerald-900" }
+        : (v.status === "warning"
+          ? { wrap: "bg-amber-50/80 border-amber-200", badge: "bg-amber-500 text-white", icon: "shield-alert", iconColor: "text-amber-600", title: "text-amber-900" }
+          : { wrap: "bg-rose-50/80 border-rose-200", badge: "bg-rose-600 text-white", icon: "shield-x", iconColor: "text-rose-600", title: "text-rose-900" });
+
+      const items = [
+        ...v.errors.map(msg => `<li class="flex items-start gap-1.5 text-rose-700 font-medium"><i data-lucide="x-circle" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-500"></i><span>${escapeHtml(msg)}</span></li>`),
+        ...v.warnings.map(msg => `<li class="flex items-start gap-1.5 text-amber-800 font-medium"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500"></i><span>${escapeHtml(msg)}</span></li>`),
+        ...v.passes.map(msg => `<li class="flex items-start gap-1.5 text-slate-600"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-500"></i><span>${escapeHtml(msg)}</span></li>`)
+      ].join("");
+
+      return `
+        <div class="rounded-xl border ${palette.wrap} p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="${palette.icon}" class="w-4 h-4 ${palette.iconColor}"></i>
+              <span class="text-xs sm:text-sm font-bold ${palette.title}">号码真实性与位数校验：${escapeHtml(v.statusLabel)}</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="px-2 py-0.5 rounded-md bg-white/80 border border-slate-200 text-slate-700 font-semibold mono-num">本国号码 ${v.nsnLen} 位 · 标准 ${escapeHtml(v.expectedLabel)}</span>
+              <span class="px-2.5 py-0.5 rounded-full font-semibold ${palette.badge}">${escapeHtml(v.shortLabel)}</span>
+            </div>
+          </div>
+          <ul class="mt-2.5 space-y-1 text-xs">${items}</ul>
+        </div>
+      `;
+    }
+
+    function renderResult(res) {
+      const container = document.getElementById("result-area");
+      if (state.clockTimer) { clearInterval(state.clockTimer); state.clockTimer = null; }
+
+      if (!res || res.empty) {
+        container.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 py-3 text-slate-500">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <i data-lucide="radar" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">等待输入电话号码</p>
+                <p class="text-xs text-slate-500 mt-0.5">支持直接粘贴带 <span class="font-semibold text-slate-700">+</span>、<span class="font-semibold text-slate-700">00</span> 或<span class="font-semibold text-slate-700">不带任何前缀</span>的国际号码，实时输出国家与精确地区</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400 shrink-0">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">自动去空格/横杠</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">本地毫秒级解析</span>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (res.error) {
+        container.innerHTML = `
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3 animate-fade">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-500 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-sm font-semibold text-rose-800">未能识别该号码</p>
+              <p class="text-xs text-rose-600 mt-1">${escapeHtml(res.error)}</p>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const c = res.country;
+      const isRegionExact = res.precision === "region";
+      const isCarrier = res.precision === "carrier";
+      const hasRegionSupport = !!REGION_COUNTRIES_META[c.iso];
+
+      let regionBlock = "";
+      if (isRegionExact) {
+        regionBlock = `
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-emerald-700 flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> 精确归属地区
+              </span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white">区号 ${escapeHtml(res.areaCode)}</span>
+            </div>
+            <p class="text-base sm:text-lg font-bold text-emerald-950 mt-1.5 leading-snug">${escapeHtml(res.regionNative)}</p>
+            ${res.regionZh ? `<p class="text-sm font-medium text-emerald-800 mt-0.5">${escapeHtml(res.regionZh)}</p>` : ""}
+            <p class="text-xs text-emerald-700/80 mt-1.5">${escapeHtml(res.numType)}</p>
+          </div>
+        `;
+      } else if (isCarrier) {
+        regionBlock = `
+          <div class="rounded-xl bg-sky-50 border border-sky-200 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-sky-700 flex items-center gap-1.5">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> 号段归属识别
+              </span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-600 text-white">号段 ${escapeHtml(res.areaCode)}</span>
+            </div>
+            <p class="text-base sm:text-lg font-bold text-sky-950 mt-1.5">${escapeHtml(res.region)}</p>
+            <p class="text-xs text-sky-700 mt-1">中国大陆手机号需 7 位号段库精确到地市；固话号可直接精确到城市</p>
+          </div>
+        `;
+      } else {
+        regionBlock = `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                <i data-lucide="map" class="w-3.5 h-3.5"></i> 地区级识别状态
+              </span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">国家级匹配</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-800 mt-1.5">${escapeHtml(res.numType)}</p>
+            <p class="text-xs text-slate-500 mt-1">${hasRegionSupport ? "该国支持地区解析，但当前号码为非地理移动号段或未匹配到具体城市区号" : "该国家/地区已精确匹配到国家级别（无细分地区区号映射）"}</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-fade">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-4xl shrink-0 shadow-xs">${c.flag}</div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(c.cn)}</h3>
+                  <span class="text-sm font-medium text-slate-400">${escapeHtml(c.en)}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${escapeHtml(c.iso)}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${res.prefixBadgeClass}">${escapeHtml(res.prefixType)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs text-slate-500">
+                  <span class="flex items-center gap-1"><i data-lucide="hash" class="w-3.5 h-3.5 text-indigo-500"></i> 国际区号 <strong class="text-slate-800 mono-num">+${escapeHtml(res.dialCode)}</strong></span>
+                  <span class="flex items-center gap-1"><i data-lucide="compass" class="w-3.5 h-3.5 text-indigo-500"></i> ${escapeHtml(c.continent)}</span>
+                  ${res.gdpMeta ? `<span class="flex items-center gap-1"><i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-500"></i> IMF 2026 GDP <strong class="text-slate-800">${res.gdpMeta.gdpLabel} (#${res.gdpMeta.gdpRank})</strong></span>` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="copy-e164-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition-colors flex items-center gap-1.5 mono-num">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>${escapeHtml(res.e164)}</span>
+              </button>
+              ${hasRegionSupport ? `<button id="open-country-codes-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors flex items-center gap-1.5"><i data-lucide="list" class="w-3.5 h-3.5"></i><span>查看${escapeHtml(c.cn)}区号库</span></button>` : ""}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">${regionBlock}</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-500"></i> 客户当地时间（参考主时区）
+                </span>
+                <p id="live-local-time" class="text-lg font-bold text-slate-900 mono-num mt-1">${getLocalTimeStr(c.tz)}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.tz)}</p>
+              </div>
+              <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                <span class="text-slate-500">标准国际格式</span>
+                <span class="font-semibold text-slate-800 mono-num">${escapeHtml(res.formatted)}</span>
+              </div>
+            </div>
+          </div>
+
+          ${renderValidationPanel(res.validation)}
+        </div>
+      `;
+
+      document.getElementById("copy-e164-btn").addEventListener("click", () => copyText(res.e164));
+      const openBtn = document.getElementById("open-country-codes-btn");
+      if (openBtn) {
+        openBtn.addEventListener("click", () => openAreaModal(c.iso));
+      }
+
+      state.clockTimer = setInterval(() => {
+        const el = document.getElementById("live-local-time");
+        if (el) el.textContent = getLocalTimeStr(c.tz);
+      }, 1000);
+
+      lucide.createIcons();
+    }
+
+    function renderHistory() {
+      const bar = document.getElementById("history-bar");
+      const chips = document.getElementById("history-chips");
+      if (!state.history.length) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+      chips.innerHTML = state.history.map(num => `
+        <button type="button" data-hist="${escapeAttr(num)}" class="hist-chip px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-slate-600 mono-num transition-colors">${escapeHtml(num)}</button>
+      `).join("");
+      chips.querySelectorAll(".hist-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-hist");
+          document.getElementById("phone-input").value = val;
+          runSingleLookup(val, false);
+        });
+      });
+    }
+
+    function renderGdpCountries() {
+      const grid = document.getElementById("gdp-countries-grid");
+      let items = Object.entries(REGION_COUNTRIES_META).map(([iso, meta]) => {
+        const c = COUNTRY_BY_ISO[iso];
+        const codeCount = Object.keys(AREA_CODE_TABLES[iso] || {}).length;
+        return { iso, c, meta, codeCount };
+      });
+
+      if (state.regionFilter !== "all") {
+        items = items.filter(x => x.meta.scope === state.regionFilter);
+      }
+
+      if (state.regionSort === "gdp") {
+        items.sort((a, b) => a.meta.gdpRank - b.meta.gdpRank);
+      } else if (state.regionSort === "code") {
+        items.sort((a, b) => Number(a.c.dial) - Number(b.c.dial));
+      } else if (state.regionSort === "coverage") {
+        items.sort((a, b) => b.codeCount - a.codeCount);
+      }
+
+      grid.innerHTML = items.map(({ iso, c, meta, codeCount }) => {
+        const isBoth = meta.scope === "both";
+        return `
+          <div data-iso="${iso}" class="gdp-card card-hover cursor-pointer bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-3xl leading-none">${c.flag}</span>
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900 leading-tight">${c.cn}</h3>
+                    <p class="text-[11px] text-slate-400">${c.en}</p>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 mono-num">+${c.dial}</span>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between text-xs bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                <span class="text-slate-500">IMF GDP 排名</span>
+                <span class="font-bold text-slate-900 mono-num">#${meta.gdpRank} · ${meta.gdpLabel}</span>
+              </div>
+
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${isBoth ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80" : "bg-blue-50 text-blue-700 border border-blue-200/80"}">
+                  ${isBoth ? "手机+固话均精确" : "固话区号精确"}
+                </span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 mono-num">已收录 ${codeCount} 个区号</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">${meta.note}</p>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <button type="button" data-test-sample="${escapeAttr(meta.sample)}" class="card-test-btn text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i> 试测示例
+              </button>
+              <span class="text-slate-400 font-medium flex items-center gap-0.5">
+                区号库 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".gdp-card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          const testBtn = e.target.closest(".card-test-btn");
+          if (testBtn) {
+            e.stopPropagation();
+            const sample = testBtn.getAttribute("data-test-sample");
+            document.getElementById("phone-input").value = sample;
+            runSingleLookup(sample, true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+          }
+          openAreaModal(card.getAttribute("data-iso"));
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function openAreaModal(iso) {
+      const c = COUNTRY_BY_ISO[iso];
+      const meta = REGION_COUNTRIES_META[iso];
+      const table = AREA_CODE_TABLES[iso] || {};
+      if (!c || !meta) return;
+
+      state.modalCountryIso = iso;
+      document.getElementById("modal-flag").textContent = c.flag;
+      document.getElementById("modal-title").textContent = `${c.cn} (${c.en}) · +${c.dial} 地区区号库`;
+      document.getElementById("modal-subtitle").textContent = `IMF 2026 GDP ${meta.gdpLabel} (全球第 ${meta.gdpRank} 名) · ${meta.scopeLabel}`;
+      document.getElementById("modal-search").value = "";
+      renderModalList(iso, "");
+      document.getElementById("area-modal").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function renderModalList(iso, keyword) {
+      const c = COUNTRY_BY_ISO[iso];
+      const table = AREA_CODE_TABLES[iso] || {};
+      const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+      const kw = norm((keyword || "").trim());
+      const entries = Object.entries(table).map(([code, entry]) => {
+        const u = unpackRegion(entry);
+        return { code, native: u.native, zh: u.zh };
+      }).filter(item => {
+        if (!kw) return true;
+        return norm(item.code).includes(kw) ||
+               norm(item.native).includes(kw) ||
+               norm(item.zh).includes(kw);
+      });
+
+      document.getElementById("modal-count").textContent = `匹配 ${entries.length} / ${Object.keys(table).length} 条`;
+      const listEl = document.getElementById("modal-list");
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">未找到匹配的地区区号</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(item => `
+        <button type="button" data-modal-code="${escapeAttr(item.code)}" class="modal-code-btn text-left bg-white hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 rounded-xl p-3 transition-colors flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md mono-num">+${c.dial} ${escapeHtml(item.code)}</span>
+            </div>
+            <p class="text-xs font-bold text-slate-900 mt-1.5 truncate" title="${escapeAttr(item.native)}">${escapeHtml(item.native)}</p>
+            ${item.zh ? `<p class="text-[11px] text-slate-500 mt-0.5 truncate" title="${escapeAttr(item.zh)}">${escapeHtml(item.zh)}</p>` : ""}
+          </div>
+          <span class="text-[11px] font-semibold text-indigo-600 shrink-0">测试</span>
+        </button>
+      `).join("");
+
+      listEl.querySelectorAll(".modal-code-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const code = btn.getAttribute("data-modal-code");
+          const suffix = iso === "BR" ? "988881234" : (iso === "US" || iso === "CA" ? "5550199" : "5551234");
+          const testNum = `+${c.dial} ${code} ${suffix}`;
+          document.getElementById("area-modal").classList.add("hidden");
+          switchTab("home");
+          document.getElementById("phone-input").value = testNum;
+          runSingleLookup(testNum, true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Batch Lookup
+    function runBatchLookup() {
+      const rawText = document.getElementById("batch-input").value;
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast("请先输入或粘贴至少一个电话号码");
+        return;
+      }
+
+      const results = lines.map((line, idx) => ({ idx: idx + 1, ...parsePhoneNumber(line) }));
+      state.batchResults = results;
+
+      const regionCount = results.filter(r => r.ok && r.precision === "region").length;
+      const validCount = results.filter(r => r.ok && r.validation && r.validation.status === "valid").length;
+      const badCount = results.length - validCount;
+      document.getElementById("batch-count-total").textContent = results.length;
+      document.getElementById("batch-count-region").textContent = regionCount;
+      document.getElementById("batch-count-valid").textContent = validCount;
+      document.getElementById("batch-count-invalid").textContent = badCount;
+      document.getElementById("batch-summary").classList.remove("hidden");
+      document.getElementById("batch-result-card").classList.remove("hidden");
+
+      const tbody = document.getElementById("batch-table-body");
+      tbody.innerHTML = results.map(r => {
+        if (!r.ok) {
+          return `
+            <tr class="bg-rose-50/40">
+              <td class="px-4 py-3 text-slate-400 mono-num">${r.idx}</td>
+              <td class="px-4 py-3 font-medium text-slate-800 mono-num">${escapeHtml(r.raw)}</td>
+              <td class="px-4 py-3 text-xs text-rose-600" colspan="6">${escapeHtml(r.error || "无效号码")}</td>
+            </tr>
+          `;
+        }
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="px-4 py-3 text-slate-400 mono-num">${r.idx}</td>
+            <td class="px-4 py-3 font-medium text-slate-800 mono-num">${escapeHtml(r.raw)}</td>
+            <td class="px-4 py-3"><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${r.prefixBadgeClass}">${escapeHtml(r.prefixType)}</span></td>
+            <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">${r.country.flag} ${escapeHtml(r.country.cn)} <span class="text-xs text-slate-400 font-normal">+${r.dialCode}</span></td>
+            <td class="px-4 py-3">
+              ${r.precision === "region"
+                ? `<div class="inline-flex flex-col text-xs bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md"><span class="font-bold text-emerald-900">${escapeHtml(r.regionNative)}</span>${r.regionZh ? `<span class="text-[11px] text-emerald-700">${escapeHtml(r.regionZh)}</span>` : ""}</div>`
+                : (r.precision === "carrier"
+                  ? `<span class="text-xs font-medium text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md">${escapeHtml(r.region)}</span>`
+                  : `<span class="text-xs text-slate-400">仅国家级</span>`)}
+            </td>
+            <td class="px-4 py-3">
+              ${r.validation.status === "valid"
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 有效 (${r.validation.nsnLen}位)</span>`
+                : (r.validation.status === "warning"
+                  ? `<div class="flex flex-col gap-0.5"><span class="inline-flex w-fit items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">⚠ ${escapeHtml(r.validation.shortLabel)}</span><span class="text-[11px] text-amber-700 max-w-[200px] truncate" title="${escapeAttr(r.validation.summary)}">${escapeHtml(r.validation.summary)}</span></div>`
+                  : `<div class="flex flex-col gap-0.5"><span class="inline-flex w-fit items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">✗ ${escapeHtml(r.validation.shortLabel)}</span><span class="text-[11px] text-rose-600 max-w-[200px] truncate" title="${escapeAttr(r.validation.summary)}">${escapeHtml(r.validation.summary)}</span></div>`)}
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(r.numType)}</td>
+            <td class="px-4 py-3 mono-num text-xs font-semibold text-indigo-700">${escapeHtml(r.e164)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportBatchCsv() {
+      if (!state.batchResults.length) return;
+      const header = ["序号","原始输入","前缀类型","国家中文名","国家英文名","ISO","国际区号","精确地区(原语言)","精确地区(中文)","真实性校验","校验说明","号码类型","标准E.164"];
+      const rows = state.batchResults.map(r => {
+        if (!r.ok) return [r.idx, r.raw, "解析失败", "", "", "", "", "", "", "无效", r.error || "", "", ""];
+        return [
+          r.idx, r.raw, r.prefixType, r.country.cn, r.country.en, r.country.iso,
+          `+${r.dialCode}`, r.regionNative || "", r.regionZh || "",
+          r.validation ? r.validation.shortLabel : "",
+          r.validation ? r.validation.summary : "",
+          r.numType || "", r.e164
+        ];
+      });
+      const csvContent = "\uFEFF" + [header, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "phone-region-results.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV 文件已导出");
+    }
+
+    // Global Directory
+    function renderDirectory() {
+      const kw = document.getElementById("dir-search").value.trim().toLowerCase();
+      const cont = document.getElementById("dir-continent").value;
+      const onlyRegion = document.getElementById("dir-region-only").checked;
+
+      const filtered = COUNTRIES.filter(c => {
+        if (cont !== "all" && c.continent !== cont) return false;
+        if (onlyRegion && !REGION_COUNTRIES_META[c.iso]) return false;
+        if (!kw) return true;
+        return c.cn.toLowerCase().includes(kw) ||
+               c.en.toLowerCase().includes(kw) ||
+               c.iso.toLowerCase().includes(kw) ||
+               c.dial.includes(kw.replace(/^\+/, ""));
+      });
+
+      document.getElementById("dir-total-count").textContent = COUNTRIES.length;
+      document.getElementById("stat-total-countries").textContent = COUNTRIES.length;
+      document.getElementById("dir-filtered-count").textContent = filtered.length;
+
+      const tbody = document.getElementById("dir-table-body");
+      tbody.innerHTML = filtered.map(c => {
+        const meta = REGION_COUNTRIES_META[c.iso];
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="px-4 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${c.flag} ${escapeHtml(c.cn)}</td>
+            <td class="px-4 py-2.5 text-slate-600">${escapeHtml(c.en)}</td>
+            <td class="px-4 py-2.5 text-xs font-mono text-slate-500">${c.iso}</td>
+            <td class="px-4 py-2.5 font-bold text-indigo-700 mono-num">+${c.dial}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-500">${c.continent}</td>
+            <td class="px-4 py-2.5">
+              ${meta
+                ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">支持精确地区 (GDP #${meta.gdpRank})</span>`
+                : `<span class="text-xs text-slate-400">国家级区号</span>`}
+            </td>
+            <td class="px-4 py-2.5 text-right">
+              <button type="button" data-dir-iso="${c.iso}" class="dir-test-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition-colors">试测</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".dir-test-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const iso = btn.getAttribute("data-dir-iso");
+          const c = COUNTRY_BY_ISO[iso];
+          const meta = REGION_COUNTRIES_META[iso];
+          const sample = meta ? meta.sample : `+${c.dial} 555 1234`;
+          switchTab("home");
+          document.getElementById("phone-input").value = sample;
+          runSingleLookup(sample, true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    // Navigation & Helpers
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ["home", "batch", "directory"].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          view.classList.remove("hidden");
+          nav.classList.add("tab-active");
+          nav.classList.remove("tab-inactive");
+        } else {
+          view.classList.add("hidden");
+          nav.classList.remove("tab-active");
+          nav.classList.add("tab-inactive");
+        }
+      });
+      if (tab === "directory") renderDirectory();
+    }
+
+    function runSingleLookup(val, recordHistory) {
+      const clearBtn = document.getElementById("clear-input-btn");
+      clearBtn.classList.toggle("hidden", !val.trim());
+      const res = parsePhoneNumber(val);
+      state.currentResult = res;
+      renderResult(res);
+      if (recordHistory && res.ok) saveHistory(val.trim());
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[s]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Navigation tabs
+      document.getElementById("nav-home").addEventListener("click", () => switchTab("home"));
+      document.getElementById("nav-batch").addEventListener("click", () => switchTab("batch"));
+      document.getElementById("nav-directory").addEventListener("click", () => switchTab("directory"));
+
+      // Single lookup input
+      const phoneInput = document.getElementById("phone-input");
+      phoneInput.addEventListener("input", (e) => runSingleLookup(e.target.value, false));
+      phoneInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runSingleLookup(phoneInput.value, true);
+      });
+      document.getElementById("parse-btn").addEventListener("click", () => runSingleLookup(phoneInput.value, true));
+      document.getElementById("clear-input-btn").addEventListener("click", () => {
+        phoneInput.value = "";
+        runSingleLookup("", false);
+        phoneInput.focus();
+      });
+
+      // Sample buttons
+      document.querySelectorAll(".sample-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-sample");
+          phoneInput.value = val;
+          runSingleLookup(val, true);
+        });
+      });
+
+      // History clear
+      document.getElementById("clear-history-btn").addEventListener("click", () => {
+        state.history = [];
+        try { localStorage.removeItem("global_phone_locator_history_v1"); } catch (e) {}
+        renderHistory();
+      });
+
+      // GDP Region filter & sort
+      document.querySelectorAll(".region-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.regionFilter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".region-filter-btn").forEach(b => {
+            const active = b === btn;
+            b.classList.toggle("bg-indigo-600", active);
+            b.classList.toggle("text-white", active);
+            b.classList.toggle("text-slate-600", !active);
+          });
+          renderGdpCountries();
+        });
+      });
+      document.getElementById("region-sort").addEventListener("change", (e) => {
+        state.regionSort = e.target.value;
+        renderGdpCountries();
+      });
+
+      // Modal controls
+      document.getElementById("modal-close-btn").addEventListener("click", () => {
+        document.getElementById("area-modal").classList.add("hidden");
+      });
+      document.getElementById("area-modal").addEventListener("click", (e) => {
+        if (e.target.id === "area-modal") document.getElementById("area-modal").classList.add("hidden");
+      });
+      document.getElementById("modal-search").addEventListener("input", (e) => {
+        if (state.modalCountryIso) renderModalList(state.modalCountryIso, e.target.value);
+      });
+
+      // Batch lookup controls
+      document.getElementById("batch-run-btn").addEventListener("click", runBatchLookup);
+      document.getElementById("batch-export-csv").addEventListener("click", exportBatchCsv);
+      document.getElementById("batch-clear-btn").addEventListener("click", () => {
+        document.getElementById("batch-input").value = "";
+        document.getElementById("batch-summary").classList.add("hidden");
+        document.getElementById("batch-result-card").classList.add("hidden");
+        state.batchResults = [];
+      });
+      document.getElementById("batch-fill-demo").addEventListener("click", () => {
+        document.getElementById("batch-input").value = [
+          "+1 (415) 890-1234",
+          "0052 55 4123 5678",
+          "5511987654321",
+          "+52 664 321 8899",
+          "001 416 555 0198",
+          "0086 755 8888 6666",
+          "442079460958",
+          "+49 89 2345 6789",
+          "0081 6 6123 4567",
+          "5491145678900"
+        ].join("\n");
+        runBatchLookup();
+      });
+
+      // Directory filters
+      document.getElementById("dir-search").addEventListener("input", renderDirectory);
+      document.getElementById("dir-continent").addEventListener("change", renderDirectory);
+      document.getElementById("dir-region-only").addEventListener("change", renderDirectory);
+
+      // Initial render (open with a rich default example parsed so the page is immediately informative)
+      document.getElementById("stat-total-countries").textContent = COUNTRIES.length;
+      renderGdpCountries();
+      renderHistory();
+      phoneInput.value = "+52 55 4123 5678";
+      runSingleLookup("+52 55 4123 5678", false);
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
